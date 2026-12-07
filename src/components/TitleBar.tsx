@@ -30,7 +30,7 @@ function HeaderClock({ onClickNow }: { onClickNow: () => void }) {
     <button
       type="button"
       onClick={onClickNow}
-      className="hidden lg:inline-flex items-center gap-1.5 text-[11px] text-foreground/60 hover:text-color-amber tabular-nums font-medium px-1.5 py-0.5 rounded-md hover:bg-foreground/6 transition-colors duration-150"
+      className="hidden lg:inline-flex items-center gap-1.5 text-[11px] text-foreground/60 hover:text-amber tabular-nums font-medium px-1.5 py-0.5 rounded-md hover:bg-foreground/6 transition-colors duration-150"
       title="Jump to Today & Current Time (T)"
     >
       <span>{format(now, 'EEE d')}</span>
@@ -87,7 +87,7 @@ export default function TitleBar() {
         className="h-9 border-b border-[var(--border-subtle)] bg-surface/90 flex items-center justify-between px-3 text-xs shrink-0 select-none"
       >
         <div className="flex items-center gap-2 pointer-events-none">
-          <span className="w-1.5 h-1.5 rounded-full bg-color-amber" />
+          <span className="w-1.5 h-1.5 rounded-full bg-amber" />
           <span className="font-bold tracking-[0.16em] text-[10px]">SLOT // DESK</span>
         </div>
 
@@ -98,7 +98,7 @@ export default function TitleBar() {
               setMiniMode(false);
               void setDesktopMiniMode(false);
             }}
-            className="p-1 rounded text-color-amber hover:bg-color-amber/15 transition-colors duration-150"
+            className="p-1 rounded text-amber hover:bg-amber/15 transition-colors duration-150"
             title="Expand window"
           >
             <PinOff className="w-3.5 h-3.5" />
@@ -107,7 +107,7 @@ export default function TitleBar() {
             <button
               type="button"
               onClick={() => void hideDesktopWindow()}
-              className="p-1 rounded text-foreground/60 hover:text-color-amber hover:bg-color-amber/10 transition-colors duration-150"
+              className="p-1 rounded text-foreground/60 hover:text-amber hover:bg-amber/10 transition-colors duration-150"
               title="Hide to tray"
             >
               <EyeOff className="w-3.5 h-3.5" />
@@ -175,10 +175,10 @@ export default function TitleBar() {
           <button
             type="button"
             onClick={() => setAppMode('TIMER')}
-            className="inline-flex items-center gap-1.5 rounded-full bg-color-amber/15 border border-color-amber/40 px-2.5 py-0.5 text-[11px] font-bold text-color-amber tabular-nums hover:bg-color-amber/25 transition-colors duration-150 animate-slot-fade"
+            className="inline-flex items-center gap-1.5 rounded-full bg-amber/15 border border-amber/40 px-2.5 py-0.5 text-[11px] font-bold text-amber tabular-nums hover:bg-amber/25 transition-colors duration-150 animate-slot-fade"
             title="Return to active Focus timer"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-color-amber animate-slot-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-amber animate-slot-pulse" />
             {mins}:{secs}
           </button>
         )}
@@ -216,7 +216,7 @@ export default function TitleBar() {
         <button
           type="button"
           onClick={() => setCliOpen(true)}
-          className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border-subtle)] bg-background/60 hover:border-color-amber/60 hover:text-color-amber text-foreground/75 text-[11px] font-medium transition-colors duration-150"
+          className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border-subtle)] bg-background/60 hover:border-amber/60 hover:text-amber text-foreground/75 text-[11px] font-medium transition-colors duration-150"
           title="Command Palette (/ or Ctrl+K)"
         >
           <Command className="w-3 h-3" strokeWidth={1.75} />
@@ -230,7 +230,7 @@ export default function TitleBar() {
             onClick={() => setScratchpadOpen(!scratchpadOpen)}
             className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-medium transition-colors duration-150 border ${
               scratchpadOpen
-                ? 'bg-color-amber/15 text-color-amber border-color-amber/40'
+                ? 'bg-amber/15 text-amber border-amber/40'
                 : 'border-[var(--border-subtle)] bg-background/60 text-foreground/70 hover:text-foreground'
             }`}
             title="Toggle Daily Notes"
@@ -265,7 +265,7 @@ export default function TitleBar() {
             <button
               type="button"
               onClick={() => void hideDesktopWindow()}
-              className="p-1.5 rounded-md text-foreground/60 hover:text-color-amber hover:bg-color-amber/10 transition-colors duration-150"
+              className="p-1.5 rounded-md text-foreground/60 hover:text-amber hover:bg-amber/10 transition-colors duration-150"
               title="Hide to Tray (Ctrl+Shift+Space to summon)"
             >
               <EyeOff className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -273,7 +273,7 @@ export default function TitleBar() {
             <button
               type="button"
               onClick={() => void quitDesktopApp()}
-              className="p-1.5 rounded-md text-foreground/60 hover:text-color-red hover:bg-color-red/12 transition-colors duration-150"
+              className="p-1.5 rounded-md text-foreground/60 hover:text-red hover:bg-red/12 transition-colors duration-150"
               title="Quit SLOT"
             >
               <X className="w-3.5 h-3.5" strokeWidth={1.75} />

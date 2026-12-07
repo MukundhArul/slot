@@ -634,7 +634,7 @@ export default function CommandPalette() {
       >
         {/* Prompt Input */}
         <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[var(--border-subtle)] bg-background/70">
-          <Terminal className="w-4 h-4 text-color-amber shrink-0" strokeWidth={1.75} />
+          <Terminal className="w-4 h-4 text-amber shrink-0" strokeWidth={1.75} />
           <input
             id="slot-cli-input"
             ref={inputRef}
@@ -676,12 +676,12 @@ export default function CommandPalette() {
                   }`}
                 >
                   <span className="text-xs font-medium flex items-center gap-2">
-                    <Sparkles className="w-3.5 h-3.5 text-color-amber opacity-80" />
+                    <Sparkles className="w-3.5 h-3.5 text-amber opacity-80" />
                     {action.label}
                   </span>
                   <span className="text-[11px] text-foreground/45 truncate max-w-[220px] flex items-center gap-1">
                     {action.hint}
-                    {active && <ArrowRight className="w-3 h-3 text-color-amber shrink-0" />}
+                    {active && <ArrowRight className="w-3 h-3 text-amber shrink-0" />}
                   </span>
                 </button>
               );
@@ -698,7 +698,7 @@ export default function CommandPalette() {
               className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-surface-raised text-left text-xs"
             >
               <span className="font-medium flex items-center gap-2">
-                <Sparkles className="w-3.5 h-3.5 text-color-amber" />
+                <Sparkles className="w-3.5 h-3.5 text-amber" />
                 Quick-add &quot;{query.trim()}&quot;
               </span>
               <span className="text-[11px] text-foreground/50">
@@ -712,7 +712,7 @@ export default function CommandPalette() {
         {query.trim().startsWith('/') && (
           <div className="px-4 py-2.5 text-[11px] text-foreground/65 bg-background/40 flex flex-col gap-1">
             <div>
-              <span className="text-color-amber font-semibold">SHELL:</span>{' '}
+              <span className="text-amber font-semibold">SHELL:</span>{' '}
               <code>/add &quot;Title&quot; HH:MM [dur] [#tag]</code> ·{' '}
               <code>/routine</code> · <code>/note</code> · <code>/done</code> ·{' '}
               <code>/timer</code>
@@ -724,7 +724,7 @@ export default function CommandPalette() {
         {feedback && (
           <div
             className={`px-4 py-2 border-t border-[var(--border-subtle)] text-[11px] font-semibold animate-slot-fade ${
-              feedback.ok ? 'text-color-green bg-color-green/8' : 'text-color-red bg-color-red/8'
+              feedback.ok ? 'text-green bg-green/8' : 'text-red bg-red/8'
             }`}
           >
             {feedback.text}

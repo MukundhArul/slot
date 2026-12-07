@@ -138,22 +138,23 @@ function TimeBlock({
         }}
         className={`relative h-full w-full rounded-md border flex flex-col overflow-hidden text-xs transition-[opacity,transform,border-color,box-shadow] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] group ${
           isDragging ? 'shadow-md' : 'hover:shadow-sm'
-        } ${isLiveNow ? 'ring-1 ring-color-amber/45' : ''} ${isDropped ? 'animate-slot-drop' : ''}`}
+        } ${isLiveNow ? 'ring-1 ring-amber/45' : ''} ${isDropped ? 'animate-slot-drop' : ''}`}
       >
         {/* Brief completion sheen */}
         {completeFlash && (
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-color-green/25 origin-left pointer-events-none animate-slot-complete-flash"
+            className="absolute inset-0 bg-green/25 origin-left pointer-events-none animate-slot-complete-flash"
           />
         )}
 
         <div
           className="px-2 py-1 flex-1 min-h-0 overflow-hidden flex flex-col gap-0.5 relative z-10"
+          title={`${block.title} (${block.startTime} – ${minutesToTime(startMins + block.duration)})`}
           {...attributes}
           {...listeners}
         >
-          <div className="flex items-center gap-1.5 min-w-0">
+          <div className={`flex gap-1.5 min-w-0 ${block.duration >= 60 ? 'items-start' : 'items-center'}`}>
             <button
               type="button"
               onPointerDown={(e) => e.stopPropagation()}
@@ -162,9 +163,11 @@ function TimeBlock({
                 updateBlock(block.id, { completed: !block.completed });
               }}
               className={`w-3.5 h-3.5 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors duration-150 ${
+                block.duration >= 60 ? 'mt-0.5' : ''
+              } ${
                 block.completed
-                  ? 'bg-color-green border-color-green text-background'
-                  : 'border-foreground/35 hover:border-color-amber bg-background/40'
+                  ? 'bg-green border-green text-background'
+                  : 'border-foreground/35 hover:border-amber bg-background/40'
               }`}
               title={block.completed ? 'Mark active' : 'Complete slot'}
             >
@@ -174,7 +177,9 @@ function TimeBlock({
             </button>
 
             <span
-              className={`font-semibold truncate text-[12px] transition-colors duration-150 ${
+              className={`font-semibold text-[12px] leading-tight transition-colors duration-150 ${
+                block.duration >= 60 ? 'line-clamp-2 break-words' : 'truncate'
+              } ${
                 block.completed ? 'line-through text-foreground/60' : 'text-foreground'
               }`}
             >
@@ -183,14 +188,18 @@ function TimeBlock({
 
             {isLiveNow && (
               <span
-                className="w-1.5 h-1.5 rounded-full bg-color-red animate-slot-pulse shrink-0 ml-auto"
+                className={`w-1.5 h-1.5 rounded-full bg-red animate-slot-pulse shrink-0 ml-auto ${
+                  block.duration >= 60 ? 'mt-1' : ''
+                }`}
                 title="Happening now"
               />
             )}
 
             {block.isRoutine && (
               <Repeat
-                className={`w-3 h-3 text-foreground/55 shrink-0 ${isLiveNow ? '' : 'ml-auto'}`}
+                className={`w-3 h-3 text-foreground/55 shrink-0 ${isLiveNow ? '' : 'ml-auto'} ${
+                  block.duration >= 60 ? 'mt-0.5' : ''
+                }`}
                 aria-label="Routine"
               />
             )}

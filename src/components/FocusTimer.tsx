@@ -165,7 +165,7 @@ export default function FocusTimer() {
               {minutes.toString().padStart(2, '0')}:{seconds.toString().padStart(2, '0')}
             </div>
             {activeBlock && (
-              <span className="text-[10px] text-color-amber truncate max-w-[116px] mt-1 font-medium">
+              <span className="text-[10px] text-amber truncate max-w-[116px] mt-1 font-medium">
                 {activeBlock.title}
               </span>
             )}
@@ -192,7 +192,7 @@ export default function FocusTimer() {
           <button
             type="button"
             onClick={toggleMiniMode}
-            className="p-1.5 rounded-md border border-color-amber/40 bg-color-amber/15 text-color-amber hover:bg-color-amber/25 transition-colors duration-150"
+            className="p-1.5 rounded-md border border-amber/40 bg-amber/15 text-amber hover:bg-amber/25 transition-colors duration-150"
             title="Expand to full workspace"
           >
             <PinOff className="w-3.5 h-3.5" />
@@ -217,7 +217,7 @@ export default function FocusTimer() {
               type="button"
               onClick={() => switchMode('FOCUS')}
               className={`relative z-10 py-1 text-xs font-semibold text-center transition-colors duration-150 ${
-                timerMode === 'FOCUS' ? 'text-color-amber' : 'text-foreground/55 hover:text-foreground'
+                timerMode === 'FOCUS' ? 'text-amber' : 'text-foreground/55 hover:text-foreground'
               }`}
             >
               Focus
@@ -226,7 +226,7 @@ export default function FocusTimer() {
               type="button"
               onClick={() => switchMode('BREAK')}
               className={`relative z-10 py-1 text-xs font-semibold text-center transition-colors duration-150 ${
-                timerMode === 'BREAK' ? 'text-color-blue' : 'text-foreground/55 hover:text-foreground'
+                timerMode === 'BREAK' ? 'text-blue' : 'text-foreground/55 hover:text-foreground'
               }`}
             >
               Break
@@ -253,7 +253,7 @@ export default function FocusTimer() {
             <button
               type="button"
               onClick={toggleMiniMode}
-              className="p-2 rounded-lg border border-[var(--border-subtle)] bg-background/60 text-foreground/70 hover:text-color-amber hover:border-color-amber/50 transition-colors duration-150"
+              className="p-2 rounded-lg border border-[var(--border-subtle)] bg-background/60 text-foreground/70 hover:text-amber hover:border-amber/50 transition-colors duration-150"
               title="Pin Mini Desk Clock (Always on top)"
             >
               <Pin className="w-3.5 h-3.5" />
@@ -266,7 +266,7 @@ export default function FocusTimer() {
           <select
             value={activeBlock ? activeBlock.id : ''}
             onChange={(e) => setActiveFocusBlockId(e.target.value || null)}
-            className="w-full rounded-lg border border-[var(--border-subtle)] bg-background/70 px-3 py-2 text-xs text-foreground/85 focus:outline-none focus:border-color-amber transition-colors duration-150"
+            className="w-full rounded-lg border border-[var(--border-subtle)] bg-background/70 px-3 py-2 text-xs text-foreground/85 focus:outline-none focus:border-amber transition-colors duration-150"
           >
             <option value="">Free focus session (no linked slot)</option>
             {todayBlocks.map((b) => (
@@ -309,7 +309,7 @@ export default function FocusTimer() {
             <div className="mt-2 text-[11px] text-foreground/55 uppercase tracking-[0.16em] flex items-center gap-1.5">
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  timerIsActive ? 'bg-color-green animate-slot-pulse' : 'bg-foreground/30'
+                  timerIsActive ? 'bg-green animate-slot-pulse' : 'bg-foreground/30'
                 }`}
               />
               {timerIsActive ? 'Running' : 'Paused'}
@@ -318,7 +318,7 @@ export default function FocusTimer() {
         </div>
 
         {/* Signature ASCII Progress Novelty */}
-        <div className="text-color-amber/85 font-semibold tracking-widest text-xs select-none">
+        <div className="text-amber/85 font-semibold tracking-widest text-xs select-none">
           {asciiBar}
         </div>
 
@@ -334,7 +334,7 @@ export default function FocusTimer() {
                   onClick={() => changeFocusDuration(opt.value)}
                   className={`px-3 py-1 rounded-md text-xs font-medium transition-colors duration-150 border ${
                     active
-                      ? 'bg-color-amber/18 border-color-amber/50 text-color-amber font-semibold'
+                      ? 'bg-amber/18 border-amber/50 text-amber font-semibold'
                       : 'bg-background/60 border-[var(--border-subtle)] text-foreground/65 hover:text-foreground'
                   }`}
                 >

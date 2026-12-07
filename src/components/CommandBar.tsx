@@ -77,7 +77,7 @@ export default function CommandBar() {
             <button
               type="button"
               onClick={() => setActiveTagFilter(null)}
-              className="inline-flex items-center gap-1 rounded-full bg-color-amber/15 border border-color-amber/40 text-color-amber px-2.5 py-0.5 text-[11px] font-semibold hover:bg-color-amber/25 transition-colors duration-150 animate-slot-fade"
+              className="inline-flex items-center gap-1 rounded-full bg-amber/15 border border-amber/40 text-amber px-2.5 py-0.5 text-[11px] font-semibold hover:bg-amber/25 transition-colors duration-150 animate-slot-fade"
               title="Clear tag filter"
             >
               <span>{activeTagFilter}</span>
@@ -173,7 +173,7 @@ export default function CommandBar() {
                 type="date"
                 value={sourceDate}
                 onChange={(e) => setSourceDate(e.target.value)}
-                className="bg-background border border-[var(--border-subtle)] rounded-md px-2.5 py-2 outline-none focus:border-color-amber transition-colors duration-150 text-foreground"
+                className="bg-background border border-[var(--border-subtle)] rounded-md px-2.5 py-2 outline-none focus:border-amber transition-colors duration-150 text-foreground"
               />
             </div>
 
@@ -183,7 +183,7 @@ export default function CommandBar() {
                 type="date"
                 value={targetDate}
                 onChange={(e) => setTargetDate(e.target.value)}
-                className="bg-background border border-[var(--border-subtle)] rounded-md px-2.5 py-2 outline-none focus:border-color-amber transition-colors duration-150 text-foreground"
+                className="bg-background border border-[var(--border-subtle)] rounded-md px-2.5 py-2 outline-none focus:border-amber transition-colors duration-150 text-foreground"
               />
             </div>
 

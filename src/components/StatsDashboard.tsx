@@ -106,7 +106,7 @@ export default function StatsDashboard() {
 
           <div className="flex items-center gap-2 text-xs">
             {statusMsg && (
-              <span className="text-color-green font-medium animate-slot-fade mr-1">
+              <span className="text-green font-medium animate-slot-fade mr-1">
                 {statusMsg}
               </span>
             )}
@@ -120,7 +120,7 @@ export default function StatsDashboard() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-md border border-color-amber/40 bg-color-amber/12 text-color-amber px-3 py-1.5 font-medium hover:bg-color-amber/20 transition-colors duration-150"
+              className="inline-flex items-center gap-1.5 rounded-md border border-amber/40 bg-amber/12 text-amber px-3 py-1.5 font-medium hover:bg-amber/20 transition-colors duration-150"
             >
               <Upload className="w-3.5 h-3.5" /> Import JSON
             </button>
@@ -139,7 +139,7 @@ export default function StatsDashboard() {
           <div className="rounded-xl border border-[var(--border-subtle)] bg-surface/80 p-5 flex flex-col gap-3">
             <div className="flex items-center justify-between text-xs text-foreground/60 font-medium">
               <span>Completion</span>
-              <CheckCircle2 className="w-4 h-4 text-color-green" />
+              <CheckCircle2 className="w-4 h-4 text-green" />
             </div>
             <div className="flex items-baseline justify-between">
               <span className="text-3xl font-bold tabular-nums">{completionRate}%</span>
@@ -149,7 +149,7 @@ export default function StatsDashboard() {
             </div>
             <div className="w-full h-1.5 rounded-full bg-background overflow-hidden">
               <div
-                className="h-full bg-color-green origin-left transition-transform duration-300"
+                className="h-full bg-green origin-left transition-transform duration-300"
                 style={{ transform: `scaleX(${completionRate / 100})` }}
               />
             </div>
@@ -158,11 +158,11 @@ export default function StatsDashboard() {
           <div className="rounded-xl border border-[var(--border-subtle)] bg-surface/80 p-5 flex flex-col gap-3">
             <div className="flex items-center justify-between text-xs text-foreground/60 font-medium">
               <span>Deep Focus</span>
-              <Clock className="w-4 h-4 text-color-amber" />
+              <Clock className="w-4 h-4 text-amber" />
             </div>
             <div className="flex items-baseline gap-1.5 tabular-nums">
-              <span className="text-3xl font-bold text-color-amber">{focusHours}h</span>
-              <span className="text-3xl font-bold text-color-amber">
+              <span className="text-3xl font-bold text-amber">{focusHours}h</span>
+              <span className="text-3xl font-bold text-amber">
                 {focusMins.toString().padStart(2, '0')}m
               </span>
             </div>
@@ -172,10 +172,10 @@ export default function StatsDashboard() {
           <div className="rounded-xl border border-[var(--border-subtle)] bg-surface/80 p-5 flex flex-col gap-3">
             <div className="flex items-center justify-between text-xs text-foreground/60 font-medium">
               <span>Active Streak</span>
-              <Flame className="w-4 h-4 text-color-red" />
+              <Flame className="w-4 h-4 text-red" />
             </div>
             <div className="flex items-baseline gap-1.5 tabular-nums">
-              <span className="text-3xl font-bold text-color-red">{streakDays}</span>
+              <span className="text-3xl font-bold text-red">{streakDays}</span>
               <span className="text-xs text-foreground/55 font-medium">
                 {streakDays === 1 ? 'day' : 'days'}
               </span>
@@ -200,9 +200,9 @@ export default function StatsDashboard() {
                 const count = completedByDay.get(dayStr) ?? 0;
 
                 let cellStyle = 'bg-background border-[var(--border-subtle)]';
-                if (count === 1) cellStyle = 'bg-color-amber/30 border-color-amber/40';
-                if (count === 2) cellStyle = 'bg-color-amber/60 border-color-amber/70';
-                if (count >= 3) cellStyle = 'bg-color-amber border-color-amber';
+                if (count === 1) cellStyle = 'bg-amber/30 border-amber/40';
+                if (count === 2) cellStyle = 'bg-amber/60 border-amber/70';
+                if (count >= 3) cellStyle = 'bg-amber border-amber';
 
                 return (
                   <div

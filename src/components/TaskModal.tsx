@@ -118,7 +118,7 @@ function TaskModalForm({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-5 py-3.5 border-b border-[var(--border-subtle)] flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-[0.14em] text-color-amber flex items-center gap-1.5">
+          <span className="text-xs font-bold uppercase tracking-[0.14em] text-amber flex items-center gap-1.5">
             {block.isRoutine && <Repeat className="w-3.5 h-3.5" />}
             {block.isRoutine ? 'Edit Routine Slot' : 'Edit Slot'}
           </span>
@@ -126,7 +126,7 @@ function TaskModalForm({
             <button
               type="button"
               onClick={() => onFocusNow(block)}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-color-amber/15 text-color-amber hover:bg-color-amber/25 text-[11px] font-semibold transition-colors duration-150"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-amber/15 text-amber hover:bg-amber/25 text-[11px] font-semibold transition-colors duration-150"
               title="Start Focus Timer with this slot"
             >
               <Play className="w-3 h-3" /> Focus
@@ -148,7 +148,7 @@ function TaskModalForm({
             </label>
             <input
               ref={titleRef}
-              className="w-full bg-background border border-[var(--border-subtle)] rounded-md px-3 py-2 text-sm font-medium text-foreground focus:outline-none focus:border-color-amber transition-colors duration-150"
+              className="w-full bg-background border border-[var(--border-subtle)] rounded-md px-3 py-2 text-sm font-medium text-foreground focus:outline-none focus:border-amber transition-colors duration-150"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               onKeyDown={(e) => {
@@ -167,7 +167,7 @@ function TaskModalForm({
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full bg-background border border-[var(--border-subtle)] rounded-md px-2 py-1.5 outline-none focus:border-color-amber transition-colors duration-150"
+                className="w-full bg-background border border-[var(--border-subtle)] rounded-md px-2 py-1.5 outline-none focus:border-amber transition-colors duration-150"
               />
             </div>
             <div>
@@ -178,7 +178,7 @@ function TaskModalForm({
                 type="time"
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
-                className="w-full bg-background border border-[var(--border-subtle)] rounded-md px-2 py-1.5 outline-none focus:border-color-amber transition-colors duration-150"
+                className="w-full bg-background border border-[var(--border-subtle)] rounded-md px-2 py-1.5 outline-none focus:border-amber transition-colors duration-150"
               />
             </div>
             <div>
@@ -189,7 +189,7 @@ function TaskModalForm({
                 type="time"
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
-                className="w-full bg-background border border-[var(--border-subtle)] rounded-md px-2 py-1.5 outline-none focus:border-color-amber transition-colors duration-150"
+                className="w-full bg-background border border-[var(--border-subtle)] rounded-md px-2 py-1.5 outline-none focus:border-amber transition-colors duration-150"
               />
             </div>
           </div>
@@ -203,7 +203,7 @@ function TaskModalForm({
                 onClick={() => applyDuration(d.mins)}
                 className={`px-2 py-0.5 rounded-md text-[11px] font-medium border transition-colors duration-150 ${
                   currentDur === d.mins
-                    ? 'bg-color-amber/18 border-color-amber/50 text-color-amber font-semibold'
+                    ? 'bg-amber/18 border-amber/50 text-amber font-semibold'
                     : 'bg-background/60 border-[var(--border-subtle)] text-foreground/65 hover:text-foreground'
                 }`}
               >
@@ -226,7 +226,7 @@ function TaskModalForm({
                     onClick={() => setRepeatMode(mode)}
                     className={`py-1 rounded-md text-[11px] font-medium border transition-colors duration-150 ${
                       repeatMode === mode
-                        ? 'bg-color-amber/18 border-color-amber/50 text-color-amber font-semibold'
+                        ? 'bg-amber/18 border-amber/50 text-amber font-semibold'
                         : 'bg-background/60 border-[var(--border-subtle)] text-foreground/65 hover:text-foreground'
                     }`}
                   >
@@ -242,7 +242,7 @@ function TaskModalForm({
               Tags
             </label>
             <input
-              className="w-full bg-background border border-[var(--border-subtle)] rounded-md px-3 py-1.5 text-foreground focus:outline-none focus:border-color-amber transition-colors duration-150"
+              className="w-full bg-background border border-[var(--border-subtle)] rounded-md px-3 py-1.5 text-foreground focus:outline-none focus:border-amber transition-colors duration-150"
               value={tags}
               onChange={(e) => setTags(e.target.value)}
               placeholder="#deep-work #study"
@@ -254,7 +254,7 @@ function TaskModalForm({
               Notes
             </label>
             <textarea
-              className="w-full bg-background border border-[var(--border-subtle)] rounded-md px-3 py-2 text-foreground focus:outline-none focus:border-color-amber transition-colors duration-150 resize-none h-20"
+              className="w-full bg-background border border-[var(--border-subtle)] rounded-md px-3 py-2 text-foreground focus:outline-none focus:border-amber transition-colors duration-150 resize-none h-20"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Optional context or checklist..."
@@ -294,7 +294,7 @@ function TaskModalForm({
                   onRemove(block.id);
                   onClose();
                 }}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-color-red hover:bg-color-red/12 transition-colors duration-150 font-medium"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-red hover:bg-red/12 transition-colors duration-150 font-medium"
                 title={block.isRoutine ? 'Skip only this day' : 'Delete slot'}
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -308,7 +308,7 @@ function TaskModalForm({
                     onDeleteRoutineSeries(block.routineId!);
                     onClose();
                   }}
-                  className="px-2 py-1.5 rounded-md text-color-red/85 hover:bg-color-red/12 transition-colors duration-150 font-medium"
+                  className="px-2 py-1.5 rounded-md text-red/85 hover:bg-red/12 transition-colors duration-150 font-medium"
                   title="Delete entire recurring routine series"
                 >
                   Series

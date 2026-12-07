@@ -28,7 +28,7 @@ export default function UndoToast() {
       <button
         type="button"
         onClick={() => undoLastAction()}
-        className="inline-flex items-center gap-1 rounded-md bg-color-amber/18 text-color-amber px-2 py-0.5 font-semibold hover:bg-color-amber/28 transition-colors duration-150"
+        className="inline-flex items-center gap-1 rounded-md bg-amber/18 text-amber px-2 py-0.5 font-semibold hover:bg-amber/28 transition-colors duration-150"
       >
         <RotateCcw className="w-3 h-3" /> Undo
       </button>

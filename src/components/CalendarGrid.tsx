@@ -86,8 +86,8 @@ function NowLine({ topPx }: { topPx: number }) {
       className="absolute left-0 right-0 z-20 pointer-events-none flex items-center"
       style={{ top: `${topPx}px`, transform: 'translateY(-50%)' }}
     >
-      <span className="w-2 h-2 rounded-full bg-color-red -ml-1 shrink-0 animate-slot-pulse" />
-      <div className="h-[1.5px] flex-1 bg-color-red/80" />
+      <span className="w-2 h-2 rounded-full bg-red -ml-1 shrink-0 animate-slot-pulse" />
+      <div className="h-[1.5px] flex-1 bg-red/80" />
     </div>
   );
 }
@@ -367,13 +367,13 @@ export default function CalendarGrid() {
                 <div
                   key={day.toISOString()}
                   className={`flex-1 text-center py-2.5 border-r border-[var(--border-subtle)] text-xs font-semibold flex items-center justify-center gap-1.5 ${
-                    isToday ? 'text-color-amber bg-color-amber/6' : 'text-foreground/75'
+                    isToday ? 'text-amber bg-amber/6' : 'text-foreground/75'
                   }`}
                 >
                   <span className="uppercase tracking-wider">{format(day, 'EEE')}</span>
                   <span
                     className={`tabular-nums px-1.5 py-0.5 rounded-full text-[11px] ${
-                      isToday ? 'bg-color-amber text-background font-bold' : ''
+                      isToday ? 'bg-amber text-background font-bold' : ''
                     }`}
                   >
                     {format(day, 'd')}
@@ -387,7 +387,7 @@ export default function CalendarGrid() {
           <div className={`flex-1 flex ${viewMode === 'WEEK' ? 'min-w-[760px] md:min-w-0' : ''}`}>
             {/* Time Y-Axis with 30m/60m hardware ticks and live Now badge */}
             <div
-              className="w-16 relative border-r border-[var(--border-subtle)] bg-surface/60 sticky left-0 z-20 shrink-0"
+              className="w-16 relative border-r border-[var(--border-subtle)] bg-surface sticky left-0 z-20 shrink-0"
               style={{ height: `${24 * HOUR_HEIGHT + GRID_OFFSET}px` }}
             >
               {HOURS.map((hour) => (
@@ -411,7 +411,7 @@ export default function CalendarGrid() {
 
               {hasTodayInView && (
                 <div
-                  className="absolute right-1 z-30 rounded px-1.5 py-0.5 bg-color-red text-background text-[9px] font-bold tabular-nums leading-none pointer-events-none"
+                  className="absolute right-1 z-30 rounded px-1.5 py-0.5 bg-red text-background text-[9px] font-bold tabular-nums leading-none pointer-events-none"
                   style={{ top: `${nowTopPx}px`, transform: 'translateY(-50%)' }}
                 >
                   {formatMinutesBadge(minutesNow)}
@@ -473,7 +473,7 @@ export default function CalendarGrid() {
                     key={dayStr}
                     onPointerDown={(e) => handleColumnPointerDown(e, dayStr)}
                     className={`flex-1 relative border-r border-[var(--border-subtle)] min-w-0 cursor-crosshair ${
-                      isToday ? 'bg-color-amber/[0.025]' : ''
+                      isToday ? 'bg-amber/[0.025]' : ''
                     }`}
                     style={{ height: `${24 * HOUR_HEIGHT + GRID_OFFSET}px` }}
                   >
@@ -524,7 +524,7 @@ export default function CalendarGrid() {
                     {/* Drag-to-Create Ghost */}
                     {activeDraft && (
                       <div
-                        className="absolute left-1 right-1 rounded-md border border-dashed border-color-amber bg-color-amber/15 pointer-events-none z-30 px-2 py-1 text-[11px] font-semibold text-color-amber animate-slot-fade"
+                        className="absolute left-1 right-1 rounded-md border border-dashed border-amber bg-amber/15 pointer-events-none z-30 px-2 py-1 text-[11px] font-semibold text-amber animate-slot-fade"
                         style={{
                           top: `${draftStart * MINUTE_HEIGHT + GRID_OFFSET}px`,
                           height: `${draftDur * MINUTE_HEIGHT}px`,
@@ -566,7 +566,7 @@ export default function CalendarGrid() {
         {/* Quiet First-Run Whisper (disappears permanently once first block/routine exists) */}
         {isFirstRunEmpty && (
           <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 z-20 rounded-full border border-[var(--border-subtle)] bg-surface/90 px-3.5 py-1.5 text-[11px] text-foreground/60 whitespace-nowrap animate-slot-fade">
-            Drag anywhere on the timeline to slot time · Press <span className="text-color-amber font-semibold">/</span> or <span className="text-color-amber font-semibold">Ctrl+K</span> for commands
+            Drag anywhere on the timeline to slot time · Press <span className="text-amber font-semibold">/</span> or <span className="text-amber font-semibold">Ctrl+K</span> for commands
           </div>
         )}
       </div>

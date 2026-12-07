@@ -131,7 +131,7 @@ export default function Sidebar() {
                 window.dispatchEvent(new CustomEvent('slot:scroll-to-now'))
               );
             }}
-            className="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-surface-raised hover:bg-color-amber/15 hover:text-color-amber border border-[var(--border-subtle)] transition-colors duration-150"
+            className="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-surface-raised hover:bg-amber/15 hover:text-amber border border-[var(--border-subtle)] transition-colors duration-150"
           >
             Today
           </button>
@@ -177,6 +177,26 @@ export default function Sidebar() {
               const isCurrentMonth = isSameMonth(day, monthStart);
               const hasBlocks = busyDays.has(dayStr);
 
+              const circleClass = isSelected
+                ? `bg-foreground text-background font-bold ${
+                    hasBlocks ? 'ring-1 ring-amber ring-offset-1 ring-offset-background' : ''
+                  }`
+                : isToday
+                  ? `bg-amber/18 text-amber font-bold ${
+                      hasBlocks ? 'border border-amber' : ''
+                    }`
+                  : `${
+                      !isCurrentMonth
+                        ? 'text-foreground/30 hover:bg-foreground/5'
+                        : 'text-foreground/85 hover:bg-foreground/8'
+                    } ${
+                      hasBlocks
+                        ? !isCurrentMonth
+                          ? 'border border-amber/35'
+                          : 'border border-amber/65'
+                        : ''
+                    }`;
+
               return (
                 <button
                   key={idx}
@@ -186,24 +206,9 @@ export default function Sidebar() {
                     setAppMode('PLANNER');
                     setMobileMenuOpen(false);
                   }}
-                  className={`aspect-square rounded-md flex flex-col items-center justify-center transition-colors duration-150 relative tabular-nums ${
-                    isSelected
-                      ? 'bg-foreground text-background font-bold'
-                      : isToday
-                        ? 'bg-color-amber/15 text-color-amber font-bold border border-color-amber/40'
-                        : !isCurrentMonth
-                          ? 'text-foreground/30 hover:bg-foreground/5'
-                          : 'text-foreground/85 hover:bg-foreground/8'
-                  }`}
+                  className={`aspect-square rounded-full flex items-center justify-center transition-colors duration-150 tabular-nums ${circleClass}`}
                 >
-                  <span>{format(day, 'd')}</span>
-                  {hasBlocks && (
-                    <span
-                      className={`w-1 h-1 rounded-full mt-0.5 ${
-                        isSelected ? 'bg-background' : 'bg-color-amber'
-                      }`}
-                    />
-                  )}
+                  {format(day, 'd')}
                 </button>
               );
             })}
@@ -220,7 +225,7 @@ export default function Sidebar() {
               <button
                 type="button"
                 onClick={() => setActiveTagFilter(null)}
-                className="text-[10px] text-color-amber hover:underline"
+                className="text-[10px] text-amber hover:underline"
               >
                 Clear
               </button>
@@ -242,7 +247,7 @@ export default function Sidebar() {
                     onClick={() => setActiveTagFilter(active ? null : tag)}
                     className={`px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors duration-150 border ${
                       active
-                        ? 'bg-color-amber/18 text-color-amber border-color-amber/50 font-semibold'
+                        ? 'bg-amber/18 text-amber border-amber/50 font-semibold'
                         : 'bg-surface/80 text-foreground/70 border-[var(--border-subtle)] hover:text-foreground'
                     }`}
                   >
@@ -281,7 +286,7 @@ export default function Sidebar() {
                   />
                   {t.label}
                 </span>
-                {active && <span className="text-[10px] text-color-amber">●</span>}
+                {active && <span className="text-[10px] text-amber">●</span>}
               </button>
             );
           })}
