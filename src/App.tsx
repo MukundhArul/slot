@@ -11,12 +11,20 @@ import Scratchpad from '@/components/Scratchpad';
 import UndoToast from '@/components/UndoToast';
 import { useCalendarStore } from '@/store/useCalendarStore';
 import { playTerminalBeep, sendDesktopNotification } from '@/lib/notifications';
-import { subscribeQuickFocusShortcut } from '@/lib/desktop';
+import {
+  setDesktopMiniMode,
+  subscribeQuickFocusShortcut,
+  updateDesktopTrayTooltip,
+} from '@/lib/desktop';
 
 export default function App() {
   const theme = useCalendarStore((s) => s.theme);
   const appMode = useCalendarStore((s) => s.appMode);
+  const miniMode = useCalendarStore((s) => s.miniMode);
   const timerIsActive = useCalendarStore((s) => s.timerIsActive);
+  const timerTimeLeft = useCalendarStore((s) => s.timerTimeLeft);
+  const timerMode = useCalendarStore((s) => s.timerMode);
+  const activeFocusBlockId = useCalendarStore((s) => s.activeFocusBlockId);
   const tickTimer = useCalendarStore((s) => s.tickTimer);
   const setCliOpen = useCalendarStore((s) => s.setCliOpen);
   const setSidebarOpen = useCalendarStore((s) => s.setSidebarOpen);
@@ -54,6 +62,24 @@ export default function App() {
     return () => clearInterval(interval);
   }, [timerIsActive, tickTimer]);
 
+  // Live desktop system tray countdown tooltip
+  useEffect(() => {
+    if (!timerIsActive) {
+      void updateDesktopTrayTooltip('SLOT // Local Planner');
+      return;
+    }
+    const mins = Math.floor(timerTimeLeft / 60).toString().padStart(2, '0');
+    const secs = (timerTimeLeft % 60).toString().padStart(2, '0');
+    const state = useCalendarStore.getState();
+    const linked = activeFocusBlockId
+      ? state.blocks.find((b) => b.id === activeFocusBlockId)?.title
+      : undefined;
+    const label = timerMode === 'FOCUS' ? 'Focus' : 'Break';
+    void updateDesktopTrayTooltip(
+      linked ? `SLOT · ${mins}:${secs} ${label} (${linked})` : `SLOT · ${mins}:${secs} ${label}`
+    );
+  }, [timerIsActive, timerTimeLeft, timerMode, activeFocusBlockId]);
+
   // Global keyboard shortcuts & Tauri summon
   useEffect(() => {
     const openPalette = () => {
@@ -89,28 +115,38 @@ export default function App() {
       const s = useCalendarStore.getState();
       if (s.cliOpen || s.selectedBlockId) return;
 
+      if (e.key === 'Escape' && s.miniMode) {
+        s.setMiniMode(false);
+        void setDesktopMiniMode(false);
+        return;
+      }
+
       if (e.key === '/') {
         e.preventDefault();
         openPalette();
-      } else if (e.key === '1') {
+      } else if (e.key === '1' && !s.miniMode) {
         s.setAppMode('PLANNER');
-      } else if (e.key === '2') {
+      } else if (e.key === '2' && !s.miniMode) {
         s.setAppMode('TIMER');
-      } else if (e.key === '3') {
+      } else if (e.key === '3' && !s.miniMode) {
         s.setAppMode('STATS');
-      } else if (e.key.toLowerCase() === 't') {
+      } else if (e.key.toLowerCase() === 't' && !s.miniMode) {
         s.jumpToToday();
         s.setAppMode('PLANNER');
         requestAnimationFrame(() =>
           window.dispatchEvent(new CustomEvent('slot:scroll-to-now'))
         );
-      } else if (e.key === 'ArrowLeft' && s.appMode === 'PLANNER') {
+      } else if (e.key.toLowerCase() === 'm' && s.appMode === 'TIMER') {
+        const next = !s.miniMode;
+        s.setMiniMode(next);
+        void setDesktopMiniMode(next);
+      } else if (e.key === 'ArrowLeft' && s.appMode === 'PLANNER' && !s.miniMode) {
         e.preventDefault();
         s.navigatePrevious();
-      } else if (e.key === 'ArrowRight' && s.appMode === 'PLANNER') {
+      } else if (e.key === 'ArrowRight' && s.appMode === 'PLANNER' && !s.miniMode) {
         e.preventDefault();
         s.navigateNext();
-      } else if (e.code === 'Space' && s.appMode === 'TIMER') {
+      } else if (e.code === 'Space' && (s.appMode === 'TIMER' || s.miniMode)) {
         e.preventDefault();
         s.setTimerState({ timerIsActive: !s.timerIsActive });
       }
@@ -137,32 +173,32 @@ export default function App() {
     <div className="flex flex-col h-screen w-full overflow-hidden bg-background text-foreground">
       <TitleBar />
       <main className="flex flex-row flex-1 min-h-0 w-full overflow-hidden">
-        <Sidebar />
+        {!miniMode && <Sidebar />}
         <div className="flex flex-col flex-1 h-full min-w-0">
-          {appMode === 'PLANNER' && <CommandBar />}
+          {!miniMode && appMode === 'PLANNER' && <CommandBar />}
 
           <div className="flex-1 overflow-auto min-h-0 relative flex">
-            {appMode === 'PLANNER' && (
+            {(miniMode || appMode === 'TIMER') && (
+              <div key="TIMER" className="flex-1 flex min-w-0 min-h-0 animate-slot-view">
+                <FocusTimer />
+              </div>
+            )}
+            {!miniMode && appMode === 'PLANNER' && (
               <div key="PLANNER" className="flex-1 flex min-w-0 min-h-0 animate-slot-view">
                 <CalendarGrid />
                 <Scratchpad />
               </div>
             )}
-            {appMode === 'TIMER' && (
-              <div key="TIMER" className="flex-1 flex min-w-0 min-h-0 animate-slot-view">
-                <FocusTimer />
-              </div>
-            )}
-            {appMode === 'STATS' && (
+            {!miniMode && appMode === 'STATS' && (
               <div key="STATS" className="flex-1 flex min-w-0 min-h-0 animate-slot-view">
                 <StatsDashboard />
               </div>
             )}
           </div>
         </div>
-        <TaskModal />
-        <CommandPalette />
-        <UndoToast />
+        {!miniMode && <TaskModal />}
+        {!miniMode && <CommandPalette />}
+        {!miniMode && <UndoToast />}
       </main>
     </div>
   );

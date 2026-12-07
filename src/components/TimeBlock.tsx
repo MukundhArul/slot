@@ -10,6 +10,7 @@ interface TimeBlockProps {
   block: TimeBlockType;
   colIndex: number;
   totalCols: number;
+  isLiveNow?: boolean;
   onClick: (id: string) => void;
   onResize: (id: string, newDuration: number) => void;
   timeOffset: number;
@@ -19,6 +20,7 @@ function TimeBlock({
   block,
   colIndex,
   totalCols,
+  isLiveNow = false,
   onClick,
   onResize,
   timeOffset,
@@ -136,7 +138,7 @@ function TimeBlock({
         }}
         className={`relative h-full w-full rounded-md border flex flex-col overflow-hidden text-xs transition-[opacity,transform,border-color,box-shadow] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] group ${
           isDragging ? 'shadow-md' : 'hover:shadow-sm'
-        } ${isDropped ? 'animate-slot-drop' : ''}`}
+        } ${isLiveNow ? 'ring-1 ring-color-amber/45' : ''} ${isDropped ? 'animate-slot-drop' : ''}`}
       >
         {/* Brief completion sheen */}
         {completeFlash && (
@@ -179,9 +181,16 @@ function TimeBlock({
               {block.title}
             </span>
 
+            {isLiveNow && (
+              <span
+                className="w-1.5 h-1.5 rounded-full bg-color-red animate-slot-pulse shrink-0 ml-auto"
+                title="Happening now"
+              />
+            )}
+
             {block.isRoutine && (
               <Repeat
-                className="w-3 h-3 text-foreground/55 shrink-0 ml-auto"
+                className={`w-3 h-3 text-foreground/55 shrink-0 ${isLiveNow ? '' : 'ml-auto'}`}
                 aria-label="Routine"
               />
             )}

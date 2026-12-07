@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
-import { Minus, Square, Copy, X, EyeOff, PanelLeft, Command, NotebookPen } from 'lucide-react';
+import { Minus, Square, Copy, X, EyeOff, PanelLeft, Command, NotebookPen, PinOff } from 'lucide-react';
 import { AppMode, useCalendarStore } from '@/store/useCalendarStore';
 import { useShallow } from 'zustand/react/shallow';
 import {
@@ -8,6 +8,7 @@ import {
   isTauriRuntime,
   minimizeDesktopWindow,
   quitDesktopApp,
+  setDesktopMiniMode,
   toggleMaximizeDesktopWindow,
 } from '@/lib/desktop';
 
@@ -50,6 +51,8 @@ export default function TitleBar() {
     setScratchpadOpen,
     setCliOpen,
     jumpToToday,
+    miniMode,
+    setMiniMode,
     timerIsActive,
     timerTimeLeft,
   } = useCalendarStore(
@@ -63,6 +66,8 @@ export default function TitleBar() {
       setScratchpadOpen: s.setScratchpadOpen,
       setCliOpen: s.setCliOpen,
       jumpToToday: s.jumpToToday,
+      miniMode: s.miniMode,
+      setMiniMode: s.setMiniMode,
       timerIsActive: s.timerIsActive,
       timerTimeLeft: s.timerTimeLeft,
     }))
@@ -74,6 +79,44 @@ export default function TitleBar() {
 
   const mins = Math.floor(timerTimeLeft / 60).toString().padStart(2, '0');
   const secs = (timerTimeLeft % 60).toString().padStart(2, '0');
+
+  if (miniMode) {
+    return (
+      <header
+        data-tauri-drag-region
+        className="h-9 border-b border-[var(--border-subtle)] bg-surface/90 flex items-center justify-between px-3 text-xs shrink-0 select-none"
+      >
+        <div className="flex items-center gap-2 pointer-events-none">
+          <span className="w-1.5 h-1.5 rounded-full bg-color-amber" />
+          <span className="font-bold tracking-[0.16em] text-[10px]">SLOT // DESK</span>
+        </div>
+
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => {
+              setMiniMode(false);
+              void setDesktopMiniMode(false);
+            }}
+            className="p-1 rounded text-color-amber hover:bg-color-amber/15 transition-colors duration-150"
+            title="Expand window"
+          >
+            <PinOff className="w-3.5 h-3.5" />
+          </button>
+          {desktop && (
+            <button
+              type="button"
+              onClick={() => void hideDesktopWindow()}
+              className="p-1 rounded text-foreground/60 hover:text-color-amber hover:bg-color-amber/10 transition-colors duration-150"
+              title="Hide to tray"
+            >
+              <EyeOff className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header

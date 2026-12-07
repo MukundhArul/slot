@@ -358,6 +358,11 @@ body {
   contain: layout style;
 }
 
+.slot-dot-grid {
+  background-image: radial-gradient(var(--border-subtle) 1px, transparent 0);
+  background-size: 18px 18px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

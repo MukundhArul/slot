@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import { format } from 'date-fns';
-import { Play, Pause, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { Play, Pause, RotateCcw, Volume2, VolumeX, Pin, PinOff } from 'lucide-react';
 import { useCalendarStore } from '@/store/useCalendarStore';
 import { useShallow } from 'zustand/react/shallow';
 import { playTerminalBeep } from '@/lib/notifications';
+import { setDesktopMiniMode } from '@/lib/desktop';
 
 const PRESETS = [
   { label: '25m', value: 25 },
@@ -11,9 +12,6 @@ const PRESETS = [
   { label: '1h', value: 60 },
   { label: '2h', value: 120 },
 ] as const;
-
-const RING_RADIUS = 108;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 export default function FocusTimer() {
   const {
@@ -25,9 +23,11 @@ export default function FocusTimer() {
     timerDuration,
     soundEnabled,
     activeFocusBlockId,
+    miniMode,
     setTimerState,
     setSoundEnabled,
     setActiveFocusBlockId,
+    setMiniMode,
   } = useCalendarStore(
     useShallow((s) => ({
       blocks: s.blocks,
@@ -38,9 +38,11 @@ export default function FocusTimer() {
       timerDuration: s.timerDuration,
       soundEnabled: s.soundEnabled,
       activeFocusBlockId: s.activeFocusBlockId,
+      miniMode: s.miniMode,
       setTimerState: s.setTimerState,
       setSoundEnabled: s.setSoundEnabled,
       setActiveFocusBlockId: s.setActiveFocusBlockId,
+      setMiniMode: s.setMiniMode,
     }))
   );
 
@@ -107,23 +109,103 @@ export default function FocusTimer() {
     }
   };
 
+  const toggleMiniMode = () => {
+    const next = !miniMode;
+    setMiniMode(next);
+    void setDesktopMiniMode(next);
+  };
+
   const minutes = Math.floor(timerTimeLeft / 60);
   const seconds = timerTimeLeft % 60;
   const totalSeconds = timerMode === 'FOCUS' ? timerDuration * 60 : 5 * 60;
   const progress =
     totalSeconds === 0 ? 0 : Math.min(1, Math.max(0, 1 - timerTimeLeft / totalSeconds));
-  const strokeOffset = RING_CIRCUMFERENCE * (1 - progress);
+
+  const ringRadius = miniMode ? 76 : 108;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const strokeOffset = ringCircumference * (1 - progress);
 
   const barLength = 24;
   const filledBars = Math.floor(progress * barLength);
   const asciiBar = `[${'█'.repeat(filledBars)}${'·'.repeat(barLength - filledBars)}]`;
-
   const modeIndex = timerMode === 'FOCUS' ? 0 : 1;
+
+  if (miniMode) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center bg-background p-3 overflow-hidden select-none">
+        <div className="relative flex items-center justify-center w-44 h-44">
+          <svg className="w-full h-full -rotate-90" viewBox="0 0 180 180">
+            <circle
+              cx="90"
+              cy="90"
+              r={ringRadius}
+              fill="none"
+              stroke="var(--border-subtle)"
+              strokeWidth="4"
+            />
+            <circle
+              cx="90"
+              cy="90"
+              r={ringRadius}
+              fill="none"
+              stroke={timerMode === 'FOCUS' ? 'var(--color-amber)' : 'var(--color-blue)'}
+              strokeWidth="4.5"
+              strokeLinecap="round"
+              strokeDasharray={ringCircumference}
+              strokeDashoffset={strokeOffset}
+              className="transition-[stroke-dashoffset] duration-500 ease-linear"
+            />
+          </svg>
+
+          <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground/55">
+              {timerMode}
+            </span>
+            <div className="text-4xl font-bold tracking-tight tabular-nums text-foreground mt-0.5">
+              {minutes.toString().padStart(2, '0')}:{seconds.toString().padStart(2, '0')}
+            </div>
+            {activeBlock && (
+              <span className="text-[10px] text-color-amber truncate max-w-[116px] mt-1 font-medium">
+                {activeBlock.title}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 mt-2">
+          <button
+            type="button"
+            onClick={toggleTimer}
+            className="inline-flex items-center gap-1.5 rounded-md bg-foreground text-background px-4 py-1.5 text-xs font-bold hover:opacity-90 transition-opacity duration-150"
+          >
+            {timerIsActive ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+            {timerIsActive ? 'Pause' : 'Start'}
+          </button>
+          <button
+            type="button"
+            onClick={resetTimer}
+            className="p-1.5 rounded-md border border-[var(--border-subtle)] bg-surface text-foreground/75 hover:text-foreground transition-colors duration-150"
+            title="Reset"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={toggleMiniMode}
+            className="p-1.5 rounded-md border border-color-amber/40 bg-color-amber/15 text-color-amber hover:bg-color-amber/25 transition-colors duration-150"
+            title="Expand to full workspace"
+          >
+            <PinOff className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center bg-background p-4 md:p-8 overflow-auto">
       <div className="w-full max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-surface/80 p-6 md:p-10 flex flex-col items-center gap-7">
-        {/* Top Row: Mode Switcher + Sound Toggle */}
+        {/* Top Row: Mode Switcher + Sound & Mini Pin */}
         <div className="w-full flex items-center justify-between gap-3">
           <div className="relative grid grid-cols-2 p-0.5 rounded-lg bg-background border border-[var(--border-subtle)] w-44">
             <div
@@ -168,6 +250,14 @@ export default function FocusTimer() {
             >
               Chime
             </button>
+            <button
+              type="button"
+              onClick={toggleMiniMode}
+              className="p-2 rounded-lg border border-[var(--border-subtle)] bg-background/60 text-foreground/70 hover:text-color-amber hover:border-color-amber/50 transition-colors duration-150"
+              title="Pin Mini Desk Clock (Always on top)"
+            >
+              <Pin className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
 
@@ -193,7 +283,7 @@ export default function FocusTimer() {
             <circle
               cx="120"
               cy="120"
-              r={RING_RADIUS}
+              r={ringRadius}
               fill="none"
               stroke="var(--border-subtle)"
               strokeWidth="4"
@@ -201,12 +291,12 @@ export default function FocusTimer() {
             <circle
               cx="120"
               cy="120"
-              r={RING_RADIUS}
+              r={ringRadius}
               fill="none"
               stroke={timerMode === 'FOCUS' ? 'var(--color-amber)' : 'var(--color-blue)'}
               strokeWidth="5"
               strokeLinecap="round"
-              strokeDasharray={RING_CIRCUMFERENCE}
+              strokeDasharray={ringCircumference}
               strokeDashoffset={strokeOffset}
               className="transition-[stroke-dashoffset] duration-500 ease-linear"
             />

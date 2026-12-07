@@ -40,6 +40,24 @@ export async function quitDesktopApp(): Promise<void> {
   await invoke('quit_app');
 }
 
+export async function setDesktopMiniMode(enabled: boolean): Promise<void> {
+  if (!isTauriRuntime()) return;
+  try {
+    await invoke('set_mini_mode', { enabled });
+  } catch (err) {
+    console.error('Failed to toggle mini mode:', err);
+  }
+}
+
+export async function updateDesktopTrayTooltip(tooltip: string): Promise<void> {
+  if (!isTauriRuntime()) return;
+  try {
+    await invoke('update_tray_tooltip', { tooltip });
+  } catch {
+    // Ignore transient tray errors
+  }
+}
+
 export async function getStorageFilePath(): Promise<string | null> {
   if (!isTauriRuntime()) return null;
   try {

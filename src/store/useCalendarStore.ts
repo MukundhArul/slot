@@ -63,6 +63,7 @@ interface CalendarState {
   timerDuration: number; // minutes
 
   cliOpen: boolean;
+  miniMode: boolean;
   lastCreatedId: string | null;
   lastCompletedId: string | null;
   lastDroppedId: string | null;
@@ -106,6 +107,7 @@ interface CalendarState {
 
   duplicateDay: (sourceDate: string, targetDate: string) => number;
   setCliOpen: (open: boolean) => void;
+  setMiniMode: (enabled: boolean) => void;
   setLastDroppedId: (id: string | null) => void;
   importBackup: (
     data: Partial<
@@ -147,6 +149,7 @@ export const useCalendarStore = create<CalendarState>()(
       timerDuration: 25,
 
       cliOpen: false,
+      miniMode: false,
       lastCreatedId: null,
       lastCompletedId: null,
       lastDroppedId: null,
@@ -379,6 +382,7 @@ export const useCalendarStore = create<CalendarState>()(
       },
 
       setCliOpen: (open) => set({ cliOpen: open }),
+      setMiniMode: (enabled) => set({ miniMode: enabled }),
       setLastDroppedId: (id) => set({ lastDroppedId: id }),
 
       importBackup: (data) =>

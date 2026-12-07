@@ -73,22 +73,13 @@ function layoutDayBlocks(dayBlocks: TimeBlockType[]): PositionedBlock[] {
   return result;
 }
 
-function NowLine({ timeOffset }: { timeOffset: number }) {
-  const [minutesNow, setMinutesNow] = useState(() => {
-    const d = new Date();
-    return d.getHours() * 60 + d.getMinutes();
-  });
+function formatMinutesBadge(mins: number): string {
+  const h = Math.floor(mins / 60).toString().padStart(2, '0');
+  const m = (mins % 60).toString().padStart(2, '0');
+  return `${h}:${m}`;
+}
 
-  useEffect(() => {
-    const id = setInterval(() => {
-      const d = new Date();
-      setMinutesNow(d.getHours() * 60 + d.getMinutes());
-    }, 30000);
-    return () => clearInterval(id);
-  }, []);
-
-  const topPx = minutesNow * MINUTE_HEIGHT + timeOffset;
-
+function NowLine({ topPx }: { topPx: number }) {
   return (
     <div
       aria-hidden="true"
@@ -145,7 +136,19 @@ export default function CalendarGrid() {
   const lastDragEndAtRef = useRef(0);
   const [draft, setDraft] = useState<DraftSlot | null>(null);
   const [dropPreview, setDropPreview] = useState<DropPreview | null>(null);
+  const [minutesNow, setMinutesNow] = useState(() => {
+    const d = new Date();
+    return d.getHours() * 60 + d.getMinutes();
+  });
   const GRID_OFFSET = 14;
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      const d = new Date();
+      setMinutesNow(d.getHours() * 60 + d.getMinutes());
+    }, 30000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     if (scrollContainerRef.current) {
@@ -172,6 +175,8 @@ export default function CalendarGrid() {
 
   const viewKey = `${viewMode}-${format(days[0], 'yyyy-MM-dd')}`;
   const today = new Date();
+  const hasTodayInView = days.some((d) => isSameDay(d, today));
+  const nowTopPx = minutesNow * MINUTE_HEIGHT + GRID_OFFSET;
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -380,27 +385,42 @@ export default function CalendarGrid() {
 
           {/* Grid Body */}
           <div className={`flex-1 flex ${viewMode === 'WEEK' ? 'min-w-[760px] md:min-w-0' : ''}`}>
-            {/* Time Y-Axis */}
+            {/* Time Y-Axis with 30m/60m hardware ticks and live Now badge */}
             <div
-              className="w-16 relative border-r border-[var(--border-subtle)] bg-surface/50 sticky left-0 z-20 shrink-0"
+              className="w-16 relative border-r border-[var(--border-subtle)] bg-surface/60 sticky left-0 z-20 shrink-0"
               style={{ height: `${24 * HOUR_HEIGHT + GRID_OFFSET}px` }}
             >
               {HOURS.map((hour) => (
-                <div
-                  key={hour}
-                  className="absolute w-full text-[10px] text-right pr-2.5 font-medium text-foreground/45 tabular-nums"
-                  style={{
-                    top: `${hour * HOUR_HEIGHT + GRID_OFFSET}px`,
-                    transform: 'translateY(-50%)',
-                  }}
-                >
-                  {hour.toString().padStart(2, '0')}:00
+                <div key={hour}>
+                  <div
+                    className="absolute w-full text-[10px] text-right pr-3 font-medium text-foreground/45 tabular-nums flex items-center justify-end"
+                    style={{
+                      top: `${hour * HOUR_HEIGHT + GRID_OFFSET}px`,
+                      transform: 'translateY(-50%)',
+                    }}
+                  >
+                    <span>{hour.toString().padStart(2, '0')}:00</span>
+                    <span className="absolute right-0 w-1.5 h-px bg-[var(--border-strong)]" />
+                  </div>
+                  <div
+                    className="absolute right-0 w-1 h-px bg-[var(--border-subtle)]"
+                    style={{ top: `${hour * HOUR_HEIGHT + HOUR_HEIGHT / 2 + GRID_OFFSET}px` }}
+                  />
                 </div>
               ))}
+
+              {hasTodayInView && (
+                <div
+                  className="absolute right-1 z-30 rounded px-1.5 py-0.5 bg-color-red text-background text-[9px] font-bold tabular-nums leading-none pointer-events-none"
+                  style={{ top: `${nowTopPx}px`, transform: 'translateY(-50%)' }}
+                >
+                  {formatMinutesBadge(minutesNow)}
+                </div>
+              )}
             </div>
 
             {/* Day Columns */}
-            <div key={viewKey} className="flex-1 flex animate-slot-view" ref={gridRef}>
+            <div key={viewKey} className="flex-1 flex slot-dot-grid animate-slot-view" ref={gridRef}>
               {days.map((day) => {
                 const dayStr = format(day, 'yyyy-MM-dd');
                 const isToday = isSameDay(day, today);
@@ -469,7 +489,19 @@ export default function CalendarGrid() {
                       />
                     ))}
 
-                    {isToday && <NowLine timeOffset={GRID_OFFSET} />}
+                    {/* Gentle Past-Hours Veil on Today */}
+                    {isToday && (
+                      <div
+                        aria-hidden="true"
+                        className="absolute left-0 right-0 bg-foreground/[0.032] pointer-events-none z-5"
+                        style={{
+                          top: `${GRID_OFFSET}px`,
+                          height: `${Math.max(0, minutesNow * MINUTE_HEIGHT)}px`,
+                        }}
+                      />
+                    )}
+
+                    {isToday && <NowLine topPx={nowTopPx} />}
 
                     {/* Snapped Drop-Target Preview while dragging */}
                     {activeDrop && (
@@ -503,17 +535,27 @@ export default function CalendarGrid() {
                     )}
 
                     {/* Scheduled Blocks */}
-                    {positioned.map(({ block, colIndex, totalCols }) => (
-                      <TimeBlock
-                        key={block.id}
-                        block={block}
-                        colIndex={colIndex}
-                        totalCols={totalCols}
-                        onClick={handleBlockClick}
-                        onResize={handleResize}
-                        timeOffset={GRID_OFFSET}
-                      />
-                    ))}
+                    {positioned.map(({ block, colIndex, totalCols }) => {
+                      const bStart = timeToMinutes(block.startTime);
+                      const isLiveNow =
+                        isToday &&
+                        !block.completed &&
+                        minutesNow >= bStart &&
+                        minutesNow < bStart + block.duration;
+
+                      return (
+                        <TimeBlock
+                          key={block.id}
+                          block={block}
+                          colIndex={colIndex}
+                          totalCols={totalCols}
+                          isLiveNow={isLiveNow}
+                          onClick={handleBlockClick}
+                          onResize={handleResize}
+                          timeOffset={GRID_OFFSET}
+                        />
+                      );
+                    })}
                   </div>
                 );
               })}
