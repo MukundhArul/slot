@@ -1,92 +1,82 @@
 <p align="center">
-  <img src="public/logo.svg" alt="SLOT Logo" width="120"/>
+  <img src="public/logo.svg" alt="SLOT Logo" width="96"/>
 </p>
 
 <h1 align="center">S L O T</h1>
 
 <p align="center">
-  <strong>> SYS.INIT : TIME MANAGEMENT PROTOCOL ONLINE</strong>
+  <strong>Offline-first desktop time-blocking &amp; focus workspace</strong>
 </p>
-<p align="center">
-  A brutalist, offline-first time-blocking tool wrapped in a retro-futuristic terminal aesthetic.
-</p>
-
-<br/>
 
 <p align="center">
-  <img src="public/screenshot-planner.png" alt="SLOT Day Planner" width="800" />
+  Minimalist, cozy, zero-cloud desktop planner built with Tauri v2, Vite, React, and Tailwind CSS v4.
 </p>
 
-## > OVERVIEW
+---
 
-**SLOT** is not just another calendar. It's a deeply intentional command center for your day. Built for developers, designers, and terminal enthusiasts, SLOT combines visual drag-and-drop time-blocking with a keyboard-first Command Line Interface (CLI). 
+## Overview
 
-No cloud sync delays. No loading spinners. Your data lives exactly where it belongs: entirely on your local machine.
+**SLOT** is a standalone, completely offline desktop application for intentional day planning. There are no accounts, no cloud sync delays, and no telemetry servers—your schedule, routines, focus history, and daily notes are stored atomically on your local disk (`slot-data.json` in your OS AppData folder).
 
 ---
 
-## > CAPABILITIES
+## Capabilities
 
-### ?? Command Line Interface (CLI)
-Why reach for a mouse when your hands are already on the keyboard? Press `~` or use the command bar to rapidly construct your day.
-- `/add "Deep Work" 09:00 2h #focus` � Instantly blocks 2 hours.
-- `/routine "Gym" 07:00 1h --daily` � Injects a virtual block every single day.
-- `/note "Review PR #42"` � Appends a thought to your daily scratchpad.
+### Visual Timeline & Routines
+* **Drag-to-Create & Drag-to-Move:** Click and drag directly on any hour slot to create a block, move blocks across days with live 15-minute drop previews, and resize with a live time pill.
+* **Smart Overlaps & Live Now Line:** Overlapping blocks automatically split into side-by-side columns, with a live current-time line across today.
+* **Recurring Routines:** Convert any slot to `Daily` or `Weekdays` from the editor (or `/routine`), and delete either a single occurrence or the entire series.
+* **Single-Step Undo:** Accidental deletions or `/clear` actions can be undone via `Ctrl+Z` or the floating undo toast.
 
-### ??? Drag & Drop Matrix
-Prefer visual organization? Grab blocks and snap them to the 15-minute grid. Resize them dynamically to adjust durations on the fly.
+### Floating Command Palette (`/` or `Ctrl+K`)
+Summon the keyboard-first palette from anywhere (`Ctrl+Shift+Space` globally on desktop) to trigger actions or run terminal commands:
+* `/add "Deep Work" 09:00 2h #focus` — Schedule a block.
+* `/routine "Morning Walk" 07:30 30m --daily #health` — Add a recurring routine.
+* `/note Review PR #42` — Append a bullet to today's Markdown notebook.
+* `/done "Deep Work"` / `/undone` / `/rm` — Complete, reactivate, or remove a slot.
+* `/timer 25m` / `/timer start` / `/mode focus` / `/theme moss`
 
-### ?? Daily Markdown Scratchpad
-Every day gets a dedicated, collapsible drawer. Jot down meeting notes, sub-tasks, or code snippets with full GitHub-flavored Markdown support.
+### Cozy Daily Notebook
+Per-day collapsible Markdown drawer with `Write` and `Read` (GFM) modes, auto-focus, and automatic local persistence.
 
-### ?? Focus Timer
-Lock in. Switch to the dedicated Pomodoro mode with deep work duration presets. When time is up, authentic Web Audio API square-wave terminal beeps will pull you back to reality.
+### Desk-Clock Focus Timer
+Switch to **Focus** (`2`) for a calm circular timer + signature ASCII progress bar (`[████····]`), presets (`25m`, `50m`, `1h`, `2h`), optional linked task selection, Web Audio square-wave terminal chimes, and native OS notifications—continuing seamlessly in the system tray if you hide the window.
 
-### ?? Telemetry & Heatmap
-Track your execution. A GitHub-style 90-day heatmap visualizes your deep work consistency and task completion rates over time.
+### Local Telemetry & Backup
+Switch to **Telemetry** (`3`) for completion rate, deep focus hours logged, active streak, a 90-day productivity heatmap, and one-click JSON backup Export/Import.
 
-### ?? Responsive & PWA-Ready
-Install SLOT directly to your desktop or mobile device. The layout gracefully shifts to a horizontal-scrolling timeline on phones, with absolute slide-over drawers to maximize screen real estate. 100% offline-capable via Service Workers.
-
-### ?? Authentic Themes
-- **PAPER**: High-contrast, brutalist black-on-beige.
-- **DARK AMBER**: True AMOLED `#000000` background with piercing amber accents.
-- **E-INK**: Monochromatic, distraction-free grayscale.
-
----
-
-## > ARCHITECTURE
-
-Built for zero-latency performance and absolute data privacy.
-
-- **Engine**: [Next.js 15](https://nextjs.org/)
-- **Styling**: [Tailwind CSS 4](https://tailwindcss.com/)
-- **State & Persistence**: [Zustand](https://zustand-demo.pmnd.rs/) with `localStorage`
-- **Interactions**: [dnd-kit](https://dndkit.com/)
-- **Time Manipulation**: [date-fns](https://date-fns.org/)
+### Themes
+* **Paper:** Warm linen & charcoal ink.
+* **Dark Amber:** Cozy late-night obsidian & phosphor amber.
+* **Moss:** Botanical pine slate & soft sage-mint.
 
 ---
 
-## > INITIALIZATION
+## Architecture
 
-### Local Execution
+* **Desktop Shell:** [Tauri v2](https://v2.tauri.app/) (Rust backend, system tray, global shortcut, native notifications, single-instance lock, atomic AppData JSON storage)
+* **Frontend:** React 19 + TypeScript + Vite 8 + Tailwind CSS v4 + `@fontsource/geist-mono` (bundled offline)
+* **State & Interactions:** Zustand v5 + `@dnd-kit/core` + `date-fns` + `react-markdown`
+
+---
+
+## Development & Building
+
+### Prerequisites (Desktop Build)
+* **Node.js** 20+
+* **Rust** (`rustup`) & **Visual Studio Build Tools** (*Desktop development with C++* on Windows)
+
+### Commands
 
 ```bash
-git clone https://github.com/MukundhArul/slot.git
-cd slot
 npm install
+
+# Run frontend preview in browser (localStorage fallback)
 npm run dev
+
+# Run native Tauri desktop app in dev mode
+npm run tauri dev
+
+# Build standalone offline installer (.exe / .msi)
+npm run tauri build
 ```
-Navigate to `http://localhost:3000` to access the terminal.
-
-### Production Deployment
-
-SLOT requires **zero backend configuration**. Because all state is handled locally via browser APIs, you can deploy it instantaneously to Vercel. 
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new)
-
----
-
-<p align="center">
-  <i>> END OF FILE</i>
-</p>

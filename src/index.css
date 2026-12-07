@@ -1,0 +1,367 @@
+@import "tailwindcss";
+
+:root {
+  --ease-slot: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-cozy: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-geist-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* PAPER — Warm Linen & Charcoal Ink */
+  --background: #F4EFE6;
+  --foreground: #1E1C19;
+  --surface: #ECE4D6;
+  --surface-raised: #E3D9C7;
+  --border-subtle: rgba(30, 28, 25, 0.13);
+  --border-strong: rgba(30, 28, 25, 0.28);
+
+  --color-amber: #D97724;
+  --color-amber-light: #EA9449;
+  --color-red: #C84B31;
+  --color-blue: #4C6B9E;
+  --color-teal: #4E9F96;
+  --color-pink: #B8527D;
+  --color-orange: #DF8638;
+  --color-purple: #6D5199;
+  --color-green: #4B8B5E;
+}
+
+[data-theme="DARK_AMBER"] {
+  /* DARK_AMBER — Cozy Late-Night Warm Obsidian & Phosphor Amber */
+  --background: #0B0A09;
+  --foreground: #F4B96A;
+  --surface: #141210;
+  --surface-raised: #1D1916;
+  --border-subtle: rgba(244, 185, 106, 0.14);
+  --border-strong: rgba(244, 185, 106, 0.30);
+
+  --color-amber: #F09338;
+  --color-amber-light: #F7B267;
+  --color-red: #E05A47;
+  --color-blue: #6B8EC4;
+  --color-teal: #5EB5AB;
+  --color-pink: #C96B93;
+  --color-orange: #ED9B40;
+  --color-purple: #987CD1;
+  --color-green: #63B375;
+}
+
+[data-theme="MOSS"] {
+  /* MOSS — Cozy Botanical Study & Soft Pine Slate */
+  --background: #121916;
+  --foreground: #DCE5DC;
+  --surface: #1A231F;
+  --surface-raised: #222E29;
+  --border-subtle: rgba(220, 229, 220, 0.12);
+  --border-strong: rgba(220, 229, 220, 0.26);
+
+  --color-amber: #7FBF8E;
+  --color-amber-light: #9BD1A7;
+  --color-red: #D96B5A;
+  --color-blue: #6B94B8;
+  --color-teal: #5EB5AB;
+  --color-pink: #C47B97;
+  --color-orange: #E09F5A;
+  --color-purple: #9583BD;
+  --color-green: #72C285;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-amber: var(--color-amber);
+  --color-amber-light: var(--color-amber-light);
+  --color-red: var(--color-red);
+  --color-blue: var(--color-blue);
+  --color-teal: var(--color-teal);
+  --color-pink: var(--color-pink);
+  --color-orange: var(--color-orange);
+  --color-purple: var(--color-purple);
+  --color-green: var(--color-green);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-mono);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 220ms var(--ease-cozy), color 220ms var(--ease-cozy);
+}
+
+/* Minimalist subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-amber);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.theme-logo {
+  fill: var(--foreground);
+  transition: fill 200ms var(--ease-cozy);
+}
+
+/* Lightweight cozy Markdown styling (zero external typography plugin) */
+.slot-prose {
+  font-size: 0.825rem;
+  line-height: 1.65;
+  color: var(--foreground);
+}
+
+.slot-prose h1,
+.slot-prose h2,
+.slot-prose h3 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-top: 1em;
+  margin-bottom: 0.4em;
+}
+
+.slot-prose h1 { font-size: 1.05rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.25rem; }
+.slot-prose h2 { font-size: 0.95rem; }
+.slot-prose h3 { font-size: 0.875rem; color: var(--color-amber); }
+
+.slot-prose p { margin: 0.45em 0; }
+
+.slot-prose ul,
+.slot-prose ol {
+  padding-left: 1.25rem;
+  margin: 0.45em 0;
+}
+
+.slot-prose ul { list-style-type: disc; }
+.slot-prose ol { list-style-type: decimal; }
+.slot-prose li { margin: 0.2em 0; }
+
+.slot-prose code {
+  background: var(--surface-raised);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  color: var(--color-amber);
+}
+
+.slot-prose pre {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 0.65rem 0.75rem;
+  overflow-x: auto;
+  margin: 0.6em 0;
+}
+
+.slot-prose pre code {
+  background: transparent;
+  padding: 0;
+  color: var(--foreground);
+}
+
+.slot-prose blockquote {
+  border-left: 2px solid var(--color-amber);
+  padding-left: 0.75rem;
+  opacity: 0.85;
+  margin: 0.5em 0;
+}
+
+.slot-prose a {
+  color: var(--color-amber);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.slot-prose input[type="checkbox"] {
+  accent-color: var(--color-amber);
+  margin-right: 0.4rem;
+}
+
+/* Minimalist GPU-composited motion primitives (transform & opacity only) */
+@keyframes slot-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slot-modal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes slot-drawer-right {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes slot-drawer-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-14px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes slot-view-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes slot-block-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes slot-block-create {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.93);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -1px, 0) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes slot-block-drop {
+  0% {
+    transform: scale(1.02);
+  }
+  60% {
+    transform: scale(0.992);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes slot-check-pop {
+  0% {
+    transform: scale(0.7);
+  }
+  55% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes slot-complete-flash {
+  0% {
+    opacity: 0.7;
+    transform: scaleX(0.15);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes slot-pulse-soft {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.88); }
+}
+
+.animate-slot-fade {
+  animation: slot-fade-in 150ms var(--ease-cozy) both;
+}
+
+.animate-slot-modal {
+  animation: slot-modal-in 200ms var(--ease-slot) both;
+}
+
+.animate-slot-drawer-right {
+  animation: slot-drawer-right 210ms var(--ease-slot) both;
+}
+
+.animate-slot-drawer-left {
+  animation: slot-drawer-left 210ms var(--ease-slot) both;
+}
+
+.animate-slot-view {
+  animation: slot-view-in 180ms var(--ease-slot) both;
+}
+
+.animate-slot-block {
+  animation: slot-block-in 170ms var(--ease-slot) both;
+}
+
+.animate-slot-create {
+  animation: slot-block-create 260ms var(--ease-slot) both;
+}
+
+.animate-slot-drop {
+  animation: slot-block-drop 200ms var(--ease-slot) both;
+}
+
+.animate-slot-check {
+  animation: slot-check-pop 220ms var(--ease-slot) both;
+}
+
+.animate-slot-complete-flash {
+  animation: slot-complete-flash 360ms var(--ease-cozy) both;
+}
+
+.animate-slot-pulse {
+  animation: slot-pulse-soft 2.4s ease-in-out infinite;
+}
+
+.slot-contain-block {
+  contain: layout style;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
