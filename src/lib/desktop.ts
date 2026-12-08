@@ -67,6 +67,26 @@ export async function getStorageFilePath(): Promise<string | null> {
   }
 }
 
+export async function getAutostartEnabled(): Promise<boolean> {
+  if (!isTauriRuntime()) return false;
+  try {
+    return await invoke<boolean>('get_autostart_enabled');
+  } catch {
+    return false;
+  }
+}
+
+export async function setAutostartEnabled(enabled: boolean): Promise<boolean> {
+  if (!isTauriRuntime()) return false;
+  try {
+    await invoke('set_autostart_enabled', { enabled });
+    return enabled;
+  } catch (err) {
+    console.error('Failed to update autostart:', err);
+    return !enabled;
+  }
+}
+
 export async function subscribeQuickFocusShortcut(handler: () => void): Promise<() => void> {
   if (!isTauriRuntime()) return () => {};
   const unlisten = await listen('slot://focus-cli', () => handler());

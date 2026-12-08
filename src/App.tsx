@@ -1,21 +1,28 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { format } from 'date-fns';
 import TitleBar from '@/components/TitleBar';
 import Sidebar from '@/components/Sidebar';
 import CommandBar from '@/components/CommandBar';
 import CalendarGrid from '@/components/CalendarGrid';
-import FocusTimer from '@/components/FocusTimer';
-import StatsDashboard from '@/components/StatsDashboard';
 import TaskModal from '@/components/TaskModal';
 import CommandPalette from '@/components/CommandPalette';
 import Scratchpad from '@/components/Scratchpad';
 import UndoToast from '@/components/UndoToast';
 import { useCalendarStore } from '@/store/useCalendarStore';
-import { playTerminalBeep, sendDesktopNotification } from '@/lib/notifications';
+import {
+  playSlotStartChime,
+  playTerminalBeep,
+  sendDesktopNotification,
+} from '@/lib/notifications';
 import {
   setDesktopMiniMode,
   subscribeQuickFocusShortcut,
   updateDesktopTrayTooltip,
 } from '@/lib/desktop';
+import { timeToMinutes } from '@/lib/utils';
+
+const FocusTimer = lazy(() => import('@/components/FocusTimer'));
+const StatsDashboard = lazy(() => import('@/components/StatsDashboard'));
 
 export default function App() {
   const theme = useCalendarStore((s) => s.theme);
@@ -25,11 +32,14 @@ export default function App() {
   const timerTimeLeft = useCalendarStore((s) => s.timerTimeLeft);
   const timerMode = useCalendarStore((s) => s.timerMode);
   const activeFocusBlockId = useCalendarStore((s) => s.activeFocusBlockId);
+  const remindersEnabled = useCalendarStore((s) => s.remindersEnabled);
   const tickTimer = useCalendarStore((s) => s.tickTimer);
   const setCliOpen = useCalendarStore((s) => s.setCliOpen);
   const setSidebarOpen = useCalendarStore((s) => s.setSidebarOpen);
 
   const [hydrated, setHydrated] = useState(() => useCalendarStore.persist.hasHydrated());
+  const notifiedSlotsRef = useRef<Set<string>>(new Set());
+  const reminderBootstrappedRef = useRef(false);
 
   useEffect(() => {
     const unsub = useCalendarStore.persist.onFinishHydration(() => {
@@ -61,6 +71,78 @@ export default function App() {
     }, 1000);
     return () => clearInterval(interval);
   }, [timerIsActive, tickTimer]);
+
+  // Scheduled slot start reminders (20s check, skips past slots on startup)
+  useEffect(() => {
+    if (!hydrated || !remindersEnabled) return;
+
+    const collectTodayItems = () => {
+      const state = useCalendarStore.getState();
+      const now = new Date();
+      const todayStr = format(now, 'yyyy-MM-dd');
+      const dow = now.getDay();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+
+      const items: { id: string; title: string; startTime: string; duration: number }[] = [];
+      for (const b of state.blocks) {
+        if (b.date === todayStr && !b.deleted && !b.completed) {
+          items.push({ id: b.id, title: b.title, startTime: b.startTime, duration: b.duration });
+        }
+      }
+      for (const r of state.routines) {
+        const virtualId = `routine_${r.id}_${todayStr}`;
+        if (
+          todayStr >= r.startDate &&
+          r.daysOfWeek.includes(dow) &&
+          !state.blocks.some((b) => b.id === virtualId)
+        ) {
+          items.push({
+            id: virtualId,
+            title: r.title,
+            startTime: r.startTime,
+            duration: r.duration,
+          });
+        }
+      }
+
+      return { items, todayStr, nowMins, soundEnabled: state.soundEnabled };
+    };
+
+    if (!reminderBootstrappedRef.current) {
+      reminderBootstrappedRef.current = true;
+      const { items, todayStr, nowMins } = collectTodayItems();
+      for (const item of items) {
+        if (timeToMinutes(item.startTime) < nowMins) {
+          notifiedSlotsRef.current.add(`${item.id}_${todayStr}_${item.startTime}`);
+        }
+      }
+    }
+
+    const checkReminders = () => {
+      const { items, todayStr, nowMins, soundEnabled } = collectTodayItems();
+      for (const item of items) {
+        const startMins = timeToMinutes(item.startTime);
+        const key = `${item.id}_${todayStr}_${item.startTime}`;
+        if (nowMins >= startMins && nowMins <= startMins + 1 && !notifiedSlotsRef.current.has(key)) {
+          notifiedSlotsRef.current.add(key);
+          if (soundEnabled) {
+            playSlotStartChime();
+          }
+          void sendDesktopNotification(
+            'SLOT // Starting Now',
+            `${item.title} (${item.startTime} · ${item.duration}m)`
+          );
+        }
+      }
+      if (notifiedSlotsRef.current.size > 200) {
+        notifiedSlotsRef.current.clear();
+      }
+    };
+
+    checkReminders();
+    const interval = setInterval(checkReminders, 20000);
+    return () => clearInterval(interval);
+  }, [hydrated, remindersEnabled]);
 
   // Live desktop system tray countdown tooltip
   useEffect(() => {
@@ -180,7 +262,15 @@ export default function App() {
           <div className="flex-1 overflow-auto min-h-0 relative flex">
             {(miniMode || appMode === 'TIMER') && (
               <div key="TIMER" className="flex-1 flex min-w-0 min-h-0 animate-slot-view">
-                <FocusTimer />
+                <Suspense
+                  fallback={
+                    <div className="flex-1 flex items-center justify-center text-xs text-foreground/50">
+                      Loading Focus...
+                    </div>
+                  }
+                >
+                  <FocusTimer />
+                </Suspense>
               </div>
             )}
             {!miniMode && appMode === 'PLANNER' && (
@@ -191,7 +281,15 @@ export default function App() {
             )}
             {!miniMode && appMode === 'STATS' && (
               <div key="STATS" className="flex-1 flex min-w-0 min-h-0 animate-slot-view">
-                <StatsDashboard />
+                <Suspense
+                  fallback={
+                    <div className="flex-1 flex items-center justify-center text-xs text-foreground/50">
+                      Loading Telemetry...
+                    </div>
+                  }
+                >
+                  <StatsDashboard />
+                </Suspense>
               </div>
             )}
           </div>

@@ -54,6 +54,7 @@ interface CalendarState {
   scratchpadOpen: boolean;
   focusMinutesLogged: number;
   soundEnabled: boolean;
+  remindersEnabled: boolean;
   activeFocusBlockId: string | null;
 
   // Focus timer state (runs globally even outside Timer view)
@@ -90,6 +91,7 @@ interface CalendarState {
   updateScratchpad: (date: string, content: string) => void;
   setScratchpadOpen: (open: boolean) => void;
   setSoundEnabled: (enabled: boolean) => void;
+  setRemindersEnabled: (enabled: boolean) => void;
   setActiveFocusBlockId: (id: string | null) => void;
   setTimerState: (
     updates: Partial<{
@@ -141,6 +143,7 @@ export const useCalendarStore = create<CalendarState>()(
       scratchpadOpen: false,
       focusMinutesLogged: 0,
       soundEnabled: true,
+      remindersEnabled: true,
       activeFocusBlockId: null,
 
       timerTimeLeft: 25 * 60,
@@ -328,6 +331,7 @@ export const useCalendarStore = create<CalendarState>()(
         })),
       setScratchpadOpen: (open) => set({ scratchpadOpen: open }),
       setSoundEnabled: (enabled) => set({ soundEnabled: enabled }),
+      setRemindersEnabled: (enabled) => set({ remindersEnabled: enabled }),
       setActiveFocusBlockId: (id) => set({ activeFocusBlockId: id }),
 
       setTimerState: (updates) => set((state) => ({ ...state, ...updates })),
@@ -414,6 +418,7 @@ export const useCalendarStore = create<CalendarState>()(
         scratchpadOpen: state.scratchpadOpen,
         focusMinutesLogged: state.focusMinutesLogged,
         soundEnabled: state.soundEnabled,
+        remindersEnabled: state.remindersEnabled,
         timerDuration: state.timerDuration,
         timerMode: state.timerMode,
         appMode: state.appMode,

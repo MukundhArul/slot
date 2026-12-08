@@ -1,26 +1,39 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { addDays, format, subDays } from 'date-fns';
-import { Download, Upload, Flame, CheckCircle2, Clock } from 'lucide-react';
+import { Download, Upload, Flame, CheckCircle2, Clock, Bell, Power } from 'lucide-react';
 import { createBackupPayload, useCalendarStore } from '@/store/useCalendarStore';
 import { useShallow } from 'zustand/react/shallow';
-import { getStorageFilePath } from '@/lib/desktop';
+import {
+  getAutostartEnabled,
+  getStorageFilePath,
+  isTauriRuntime,
+  setAutostartEnabled,
+} from '@/lib/desktop';
 
 export default function StatsDashboard() {
-  const { blocks, focusMinutesLogged, importBackup } = useCalendarStore(
-    useShallow((s) => ({
-      blocks: s.blocks,
-      focusMinutesLogged: s.focusMinutesLogged,
-      importBackup: s.importBackup,
-    }))
-  );
+  const { blocks, focusMinutesLogged, remindersEnabled, setRemindersEnabled, importBackup } =
+    useCalendarStore(
+      useShallow((s) => ({
+        blocks: s.blocks,
+        focusMinutesLogged: s.focusMinutesLogged,
+        remindersEnabled: s.remindersEnabled,
+        setRemindersEnabled: s.setRemindersEnabled,
+        importBackup: s.importBackup,
+      }))
+    );
 
   const [diskPath, setDiskPath] = useState<string | null>(null);
+  const [autostart, setAutostart] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const desktop = isTauriRuntime();
 
   useEffect(() => {
     void getStorageFilePath().then(setDiskPath);
-  }, []);
+    if (desktop) {
+      void getAutostartEnabled().then(setAutostart);
+    }
+  }, [desktop]);
 
   const { totalTasks, completedTasks, completionRate, completedByDay, streakDays } =
     useMemo(() => {
@@ -213,6 +226,73 @@ export default function StatsDashboard() {
                 );
               })}
             </div>
+          </div>
+        </div>
+
+        {/* Desktop Preferences */}
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-surface/80 p-5 flex flex-col gap-3">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-foreground/65">
+            Desktop Preferences
+          </h3>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <button
+              type="button"
+              onClick={() => setRemindersEnabled(!remindersEnabled)}
+              className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-background/50 px-3.5 py-2.5 text-left hover:border-[var(--border-strong)] transition-colors duration-150"
+            >
+              <span className="flex items-center gap-2.5">
+                <Bell className={`w-4 h-4 ${remindersEnabled ? 'text-amber' : 'text-foreground/45'}`} />
+                <span>
+                  <span className="block font-semibold">Slot Start Reminders</span>
+                  <span className="block text-[10px] text-foreground/55">
+                    Notify when a scheduled block begins
+                  </span>
+                </span>
+              </span>
+              <span
+                className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                  remindersEnabled
+                    ? 'bg-amber/18 text-amber border border-amber/40'
+                    : 'bg-surface text-foreground/50 border border-[var(--border-subtle)]'
+                }`}
+              >
+                {remindersEnabled ? 'ON' : 'OFF'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              disabled={!desktop}
+              onClick={() => {
+                const next = !autostart;
+                setAutostart(next);
+                void setAutostartEnabled(next).then(setAutostart);
+              }}
+              className={`flex items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-background/50 px-3.5 py-2.5 text-left transition-colors duration-150 ${
+                desktop ? 'hover:border-[var(--border-strong)]' : 'opacity-60 cursor-not-allowed'
+              }`}
+              title={desktop ? 'Start silently in system tray at login' : 'Available in desktop app'}
+            >
+              <span className="flex items-center gap-2.5">
+                <Power className={`w-4 h-4 ${autostart ? 'text-green' : 'text-foreground/45'}`} />
+                <span>
+                  <span className="block font-semibold">Launch at Startup</span>
+                  <span className="block text-[10px] text-foreground/55">
+                    {desktop ? 'Start quietly in tray (Ctrl+Shift+Space)' : 'Desktop app only'}
+                  </span>
+                </span>
+              </span>
+              <span
+                className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                  autostart
+                    ? 'bg-green/18 text-green border border-green/40'
+                    : 'bg-surface text-foreground/50 border border-[var(--border-subtle)]'
+                }`}
+              >
+                {autostart ? 'ON' : 'OFF'}
+              </span>
+            </button>
           </div>
         </div>
       </div>

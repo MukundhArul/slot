@@ -119,6 +119,117 @@ fn update_tray_tooltip(app: AppHandle, tooltip: String) {
     }
 }
 
+#[cfg(target_os = "windows")]
+#[tauri::command]
+fn get_autostart_enabled() -> Result<bool, String> {
+    use winreg::enums::{HKEY_CURRENT_USER, KEY_READ};
+    use winreg::RegKey;
+
+    let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+    let Ok(key) = hkcu.open_subkey_with_flags(
+        "Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+        KEY_READ,
+    ) else {
+        return Ok(false);
+    };
+    Ok(key.get_value::<String, _>("SLOT").is_ok())
+}
+
+#[cfg(target_os = "windows")]
+#[tauri::command]
+fn set_autostart_enabled(enabled: bool) -> Result<(), String> {
+    use winreg::enums::{HKEY_CURRENT_USER, KEY_WRITE};
+    use winreg::RegKey;
+
+    let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+    let (key, _) = hkcu
+        .create_subkey_with_flags(
+            "Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+            KEY_WRITE,
+        )
+        .map_err(|e| format!("Failed to open Run key: {e}"))?;
+
+    if enabled {
+        let exe = std::env::current_exe().map_err(|e| format!("Failed to resolve exe path: {e}"))?;
+        let value = format!("\"{}\" --minimized", exe.to_string_lossy());
+        key.set_value("SLOT", &value)
+            .map_err(|e| format!("Failed to enable autostart: {e}"))?;
+    } else {
+        let _ = key.delete_value("SLOT");
+    }
+    Ok(())
+}
+
+#[cfg(target_os = "macos")]
+fn macos_plist_path(app: &AppHandle) -> Result<PathBuf, String> {
+    let home = app
+        .path()
+        .home_dir()
+        .map_err(|e| format!("Failed to resolve home dir: {e}"))?;
+    Ok(home.join("Library/LaunchAgents/com.slot.planner.plist"))
+}
+
+#[cfg(target_os = "macos")]
+#[tauri::command]
+fn get_autostart_enabled(app: AppHandle) -> Result<bool, String> {
+    Ok(macos_plist_path(&app)?.exists())
+}
+
+#[cfg(target_os = "macos")]
+#[tauri::command]
+fn set_autostart_enabled(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let path = macos_plist_path(&app)?;
+    if enabled {
+        let exe = std::env::current_exe().map_err(|e| format!("Failed to resolve exe path: {e}"))?;
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).map_err(|e| format!("Failed to create LaunchAgents: {e}"))?;
+        }
+        let plist = format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\"><dict><key>Label</key><string>com.slot.planner</string><key>ProgramArguments</key><array><string>{}</string><string>--minimized</string></array><key>RunAtLoad</key><true/></dict></plist>\n",
+            exe.to_string_lossy()
+        );
+        fs::write(&path, plist).map_err(|e| format!("Failed to write LaunchAgent: {e}"))?;
+    } else if path.exists() {
+        fs::remove_file(&path).map_err(|e| format!("Failed to remove LaunchAgent: {e}"))?;
+    }
+    Ok(())
+}
+
+#[cfg(all(unix, not(target_os = "macos")))]
+fn linux_autostart_path(app: &AppHandle) -> Result<PathBuf, String> {
+    let cfg = app
+        .path()
+        .config_dir()
+        .map_err(|e| format!("Failed to resolve config dir: {e}"))?;
+    Ok(cfg.join("autostart/slot.desktop"))
+}
+
+#[cfg(all(unix, not(target_os = "macos")))]
+#[tauri::command]
+fn get_autostart_enabled(app: AppHandle) -> Result<bool, String> {
+    Ok(linux_autostart_path(&app)?.exists())
+}
+
+#[cfg(all(unix, not(target_os = "macos")))]
+#[tauri::command]
+fn set_autostart_enabled(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let path = linux_autostart_path(&app)?;
+    if enabled {
+        let exe = std::env::current_exe().map_err(|e| format!("Failed to resolve exe path: {e}"))?;
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).map_err(|e| format!("Failed to create autostart dir: {e}"))?;
+        }
+        let desktop = format!(
+            "[Desktop Entry]\nType=Application\nName=SLOT\nExec=\"{}\" --minimized\nX-GNOME-Autostart-enabled=true\n",
+            exe.to_string_lossy()
+        );
+        fs::write(&path, desktop).map_err(|e| format!("Failed to write autostart entry: {e}"))?;
+    } else if path.exists() {
+        fs::remove_file(&path).map_err(|e| format!("Failed to remove autostart entry: {e}"))?;
+    }
+    Ok(())
+}
+
 #[tauri::command]
 fn quit_app(app: AppHandle) {
     app.exit(0);
@@ -158,9 +269,17 @@ pub fn run() {
             save_store_data,
             set_mini_mode,
             update_tray_tooltip,
+            get_autostart_enabled,
+            set_autostart_enabled,
             quit_app
         ])
         .setup(|app| {
+            if std::env::args().any(|arg| arg == "--minimized") {
+                if let Some(window) = app.get_webview_window("main") {
+                    let _ = window.hide();
+                }
+            }
+
             let show_item = MenuItem::with_id(app, "show", "Show SLOT", true, None::<&str>)?;
             let cli_item =
                 MenuItem::with_id(app, "focus_cli", "Quick Command (/)", true, None::<&str>)?;

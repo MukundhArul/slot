@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { format } from 'date-fns';
 import { X } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 import { useCalendarStore } from '@/store/useCalendarStore';
 import { useShallow } from 'zustand/react/shallow';
+
+const MarkdownPreview = lazy(() => import('./MarkdownPreview'));
 
 export default function Scratchpad() {
   const { scratchpads, currentDate, updateScratchpad, scratchpadOpen, setScratchpadOpen } =
@@ -32,6 +32,20 @@ export default function Scratchpad() {
   const dateStr = format(currentDate, 'yyyy-MM-dd');
   const content = scratchpads[dateStr] || '';
   const lineCount = content ? content.split('\n').length : 0;
+
+  const handleToggleCheckbox = (lineNumber: number, nextChecked: boolean) => {
+    const lines = content.split('\n');
+    const idx = lineNumber - 1;
+    if (idx < 0 || idx >= lines.length) return;
+    const updated = lines[idx].replace(
+      /^(\s*(?:[-*+]|\d+\.)\s+\[)[ xX](\])/,
+      (_, prefix: string, suffix: string) => `${prefix}${nextChecked ? 'x' : ' '}${suffix}`
+    );
+    if (updated !== lines[idx]) {
+      lines[idx] = updated;
+      updateScratchpad(dateStr, lines.join('\n'));
+    }
+  };
 
   return (
     <aside className="absolute inset-y-0 right-0 w-full md:relative md:w-80 border-l border-[var(--border-subtle)] flex flex-col h-full bg-surface/85 z-30 shrink-0 animate-slot-drawer-right">
@@ -90,11 +104,13 @@ export default function Scratchpad() {
             onChange={(e) => updateScratchpad(dateStr, e.target.value)}
           />
         ) : (
-          <div className="slot-prose select-text">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
-              {content || '*No notes written for this day yet.*'}
-            </ReactMarkdown>
-          </div>
+          <Suspense
+            fallback={
+              <div className="text-xs text-foreground/50 animate-slot-fade">Rendering notes...</div>
+            }
+          >
+            <MarkdownPreview content={content} onToggleLine={handleToggleCheckbox} />
+          </Suspense>
         )}
       </div>
 

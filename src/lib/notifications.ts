@@ -47,6 +47,37 @@ export function playTerminalBeep() {
   }
 }
 
+// Softer chime when a scheduled slot's start time arrives
+export function playSlotStartChime() {
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const playSoft = (freq: number, startTime: number, duration: number) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + startTime);
+
+      gain.gain.setValueAtTime(0, ctx.currentTime + startTime);
+      gain.gain.linearRampToValueAtTime(0.06, ctx.currentTime + startTime + 0.03);
+      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + startTime + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(ctx.currentTime + startTime);
+      osc.stop(ctx.currentTime + startTime + duration);
+    };
+
+    playSoft(587.33, 0, 0.16); // D5
+    playSoft(880, 0.14, 0.22);   // A5
+  } catch (err) {
+    console.error('AudioContext unavailable:', err);
+  }
+}
+
 export async function sendDesktopNotification(title: string, body: string) {
   if (typeof window === 'undefined') return;
 

@@ -13,15 +13,15 @@
   --border-subtle: rgba(30, 28, 25, 0.13);
   --border-strong: rgba(30, 28, 25, 0.28);
 
-  --theme-amber: #D97724;
-  --theme-amber-light: #EA9449;
-  --theme-red: #C84B31;
-  --theme-blue: #4C6B9E;
-  --theme-teal: #4E9F96;
-  --theme-pink: #B8527D;
-  --theme-orange: #DF8638;
-  --theme-purple: #6D5199;
-  --theme-green: #4B8B5E;
+  --theme-amber: #E07A1F;
+  --theme-amber-light: #EE9545;
+  --theme-red: #CC442B;
+  --theme-blue: #3E68B0;
+  --theme-teal: #2D938B;
+  --theme-pink: #C44B7E;
+  --theme-orange: #D96438;
+  --theme-purple: #7652B2;
+  --theme-green: #3D8B57;
 }
 
 [data-theme="DARK_AMBER"] {
@@ -33,15 +33,15 @@
   --border-subtle: rgba(244, 185, 106, 0.14);
   --border-strong: rgba(244, 185, 106, 0.30);
 
-  --theme-amber: #F09338;
+  --theme-amber: #F29938;
   --theme-amber-light: #F7B267;
-  --theme-red: #E05A47;
-  --theme-blue: #6B8EC4;
-  --theme-teal: #5EB5AB;
-  --theme-pink: #C96B93;
-  --theme-orange: #ED9B40;
-  --theme-purple: #987CD1;
-  --theme-green: #63B375;
+  --theme-red: #E55B47;
+  --theme-blue: #6A96E0;
+  --theme-teal: #4CC2B6;
+  --theme-pink: #D96895;
+  --theme-orange: #EB7B42;
+  --theme-purple: #A382E0;
+  --theme-green: #5EC276;
 }
 
 [data-theme="MOSS"] {
@@ -53,15 +53,15 @@
   --border-subtle: rgba(220, 229, 220, 0.12);
   --border-strong: rgba(220, 229, 220, 0.26);
 
-  --theme-amber: #7FBF8E;
-  --theme-amber-light: #9BD1A7;
-  --theme-red: #D96B5A;
-  --theme-blue: #6B94B8;
-  --theme-teal: #5EB5AB;
-  --theme-pink: #C47B97;
-  --theme-orange: #E09F5A;
-  --theme-purple: #9583BD;
-  --theme-green: #72C285;
+  --theme-amber: #7BC98E;
+  --theme-amber-light: #9BD9A9;
+  --theme-red: #DF6B59;
+  --theme-blue: #6B9CE0;
+  --theme-teal: #52C4B8;
+  --theme-pink: #D6769B;
+  --theme-orange: #E69E52;
+  --theme-purple: #A58CE0;
+  --theme-green: #5EC278;
 }
 
 @theme inline {
@@ -133,11 +133,24 @@ body {
   margin-bottom: 0.4em;
 }
 
-.slot-prose h1 { font-size: 1.05rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.25rem; }
-.slot-prose h2 { font-size: 0.95rem; }
-.slot-prose h3 { font-size: 0.875rem; color: var(--color-amber); }
+.slot-prose h1 {
+  font-size: 1.05rem;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.25rem;
+}
 
-.slot-prose p { margin: 0.45em 0; }
+.slot-prose h2 {
+  font-size: 0.95rem;
+}
+
+.slot-prose h3 {
+  font-size: 0.875rem;
+  color: var(--color-amber);
+}
+
+.slot-prose p {
+  margin: 0.45em 0;
+}
 
 .slot-prose ul,
 .slot-prose ol {
@@ -145,9 +158,17 @@ body {
   margin: 0.45em 0;
 }
 
-.slot-prose ul { list-style-type: disc; }
-.slot-prose ol { list-style-type: decimal; }
-.slot-prose li { margin: 0.2em 0; }
+.slot-prose ul {
+  list-style-type: disc;
+}
+
+.slot-prose ol {
+  list-style-type: decimal;
+}
+
+.slot-prose li {
+  margin: 0.2em 0;
+}
 
 .slot-prose code {
   background: var(--surface-raised);
@@ -192,8 +213,13 @@ body {
 
 /* Minimalist GPU-composited motion primitives (transform & opacity only) */
 @keyframes slot-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes slot-modal-in {
@@ -201,6 +227,7 @@ body {
     opacity: 0;
     transform: translate3d(0, 8px, 0) scale(0.975);
   }
+
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
@@ -212,6 +239,7 @@ body {
     opacity: 0;
     transform: translate3d(18px, 0, 0);
   }
+
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
@@ -223,6 +251,7 @@ body {
     opacity: 0;
     transform: translate3d(-14px, 0, 0);
   }
+
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
@@ -234,6 +263,7 @@ body {
     opacity: 0;
     transform: translate3d(0, 5px, 0);
   }
+
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
@@ -245,6 +275,7 @@ body {
     opacity: 0;
     transform: translate3d(0, 4px, 0) scale(0.985);
   }
+
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
@@ -256,10 +287,12 @@ body {
     opacity: 0;
     transform: translate3d(0, 6px, 0) scale(0.93);
   }
+
   65% {
     opacity: 1;
     transform: translate3d(0, -1px, 0) scale(1.015);
   }
+
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
@@ -270,9 +303,11 @@ body {
   0% {
     transform: scale(1.02);
   }
+
   60% {
     transform: scale(0.992);
   }
+
   100% {
     transform: scale(1);
   }
@@ -282,9 +317,11 @@ body {
   0% {
     transform: scale(0.7);
   }
+
   55% {
     transform: scale(1.22);
   }
+
   100% {
     transform: scale(1);
   }
@@ -295,10 +332,12 @@ body {
     opacity: 0.7;
     transform: scaleX(0.15);
   }
+
   50% {
     opacity: 0.35;
     transform: scaleX(1);
   }
+
   100% {
     opacity: 0;
     transform: scaleX(1);
@@ -306,8 +345,17 @@ body {
 }
 
 @keyframes slot-pulse-soft {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.55; transform: scale(0.88); }
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.55;
+    transform: scale(0.88);
+  }
 }
 
 .animate-slot-fade {
@@ -364,7 +412,10 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
