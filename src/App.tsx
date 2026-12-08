@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   DndContext,
   DragOverlay,
@@ -37,6 +37,10 @@ import { timeToMinutes } from '@/lib/utils';
 const FocusTimer = lazy(() => import('@/components/FocusTimer'));
 const StatsDashboard = lazy(() => import('@/components/StatsDashboard'));
 
+const subscribeHydration = (onChange: () => void) =>
+  useCalendarStore.persist.onFinishHydration(onChange);
+const getHydratedSnapshot = () => useCalendarStore.persist.hasHydrated();
+
 export default function App() {
   const theme = useCalendarStore((s) => s.theme);
   const appMode = useCalendarStore((s) => s.appMode);
@@ -50,7 +54,11 @@ export default function App() {
   const setCliOpen = useCalendarStore((s) => s.setCliOpen);
   const setSidebarOpen = useCalendarStore((s) => s.setSidebarOpen);
 
-  const [hydrated, setHydrated] = useState(() => useCalendarStore.persist.hasHydrated());
+  const hydrated = useSyncExternalStore(
+    subscribeHydration,
+    getHydratedSnapshot,
+    getHydratedSnapshot
+  );
   const [activeInboxItem, setActiveInboxItem] = useState<InboxItem | null>(null);
   const [icsDragActive, setIcsDragActive] = useState(false);
 
@@ -77,13 +85,6 @@ export default function App() {
         playSlotStartChime();
       }
     }
-  }, []);
-
-  useEffect(() => {
-    const unsub = useCalendarStore.persist.onFinishHydration(() => {
-      setHydrated(true);
-    });
-    return unsub;
   }, []);
 
   useEffect(() => {

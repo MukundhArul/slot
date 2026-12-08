@@ -160,7 +160,10 @@ export const slotDesktopStorage: StateStorage = {
       return typeof window !== 'undefined' ? window.localStorage.getItem(name) : null;
     }
     try {
-      const diskData = await invoke<string | null>('load_store_data');
+      const diskData = await Promise.race<string | null>([
+        invoke<string | null>('load_store_data'),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 2000)),
+      ]);
       if (diskData) return diskData;
 
       // One-time migration if user previously ran web version in same WebView
