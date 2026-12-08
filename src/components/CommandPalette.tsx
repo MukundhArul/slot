@@ -21,6 +21,7 @@ export default function CommandPalette() {
     routines,
     addBlock,
     addRoutine,
+    addInboxItem,
     updateBlock,
     removeBlock,
     clearDay,
@@ -47,6 +48,7 @@ export default function CommandPalette() {
       routines: s.routines,
       addBlock: s.addBlock,
       addRoutine: s.addRoutine,
+      addInboxItem: s.addInboxItem,
       updateBlock: s.updateBlock,
       removeBlock: s.removeBlock,
       clearDay: s.clearDay,
@@ -89,6 +91,13 @@ export default function CommandPalette() {
         label: 'Schedule a new slot',
         hint: '/add "Deep Work" 14:00 1h #focus',
         commandText: '/add "" 14:00 1h',
+        run: () => 'FILL TEMPLATE IN PROMPT ABOVE',
+      },
+      {
+        id: 'inbox-template',
+        label: 'Park task in Inbox',
+        hint: '/inbox "Write tests" 45m #dev',
+        commandText: '/inbox "" 1h',
         run: () => 'FILL TEMPLATE IN PROMPT ABOVE',
       },
       {
@@ -271,7 +280,34 @@ export default function CommandPalette() {
     const err = (text: string) => setFeedback({ text, ok: false });
 
     if (mainCommand === '/help') {
-      ok('/add "Title" HH:MM [dur] [#tag] · /routine · /note · /done · /rm · /timer · /theme · /view');
+      ok('/add · /inbox · /routine · /note · /done · /rm · /timer · /theme · /view');
+      return;
+    }
+
+    if (mainCommand === '/inbox') {
+      const match = trimmed.match(
+        /^\/inbox\s+"([^"]+)"(?:\s+([a-zA-Z0-9.]+))?(?:\s+(.*))?$/i
+      );
+      if (!match) {
+        err('Format: /inbox "Title" [dur] [#tags]');
+        return;
+      }
+      const [, title, durStr = '1h', tagsStr = ''] = match;
+      const duration = Math.max(15, parseDuration(durStr));
+      const parsedTags = tagsStr
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((t) => (t.startsWith('#') ? t : `#${t}`))
+        .filter((t) => t !== '#');
+
+      addInboxItem({
+        title,
+        duration,
+        color: 'var(--color-amber)',
+        tags: parsedTags.length > 0 ? parsedTags : undefined,
+      });
+      ok(`Parked "${title}" in Inbox (${duration}m)`);
+      setQuery('');
       return;
     }
 

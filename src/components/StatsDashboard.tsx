@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { addDays, format, subDays } from 'date-fns';
-import { Download, Upload, Flame, CheckCircle2, Clock, Bell, Power } from 'lucide-react';
+import { Download, Upload, Flame, CheckCircle2, Clock, Bell, Power, CalendarPlus } from 'lucide-react';
 import { createBackupPayload, useCalendarStore } from '@/store/useCalendarStore';
 import { useShallow } from 'zustand/react/shallow';
+import { parseIcsToBlocks } from '@/lib/ics';
 import {
   getAutostartEnabled,
   getStorageFilePath,
@@ -11,21 +12,29 @@ import {
 } from '@/lib/desktop';
 
 export default function StatsDashboard() {
-  const { blocks, focusMinutesLogged, remindersEnabled, setRemindersEnabled, importBackup } =
-    useCalendarStore(
-      useShallow((s) => ({
-        blocks: s.blocks,
-        focusMinutesLogged: s.focusMinutesLogged,
-        remindersEnabled: s.remindersEnabled,
-        setRemindersEnabled: s.setRemindersEnabled,
-        importBackup: s.importBackup,
-      }))
-    );
+  const {
+    blocks,
+    focusMinutesLogged,
+    remindersEnabled,
+    setRemindersEnabled,
+    importBackup,
+    importBlocks,
+  } = useCalendarStore(
+    useShallow((s) => ({
+      blocks: s.blocks,
+      focusMinutesLogged: s.focusMinutesLogged,
+      remindersEnabled: s.remindersEnabled,
+      setRemindersEnabled: s.setRemindersEnabled,
+      importBackup: s.importBackup,
+      importBlocks: s.importBlocks,
+    }))
+  );
 
   const [diskPath, setDiskPath] = useState<string | null>(null);
   const [autostart, setAutostart] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const icsInputRef = useRef<HTMLInputElement>(null);
   const desktop = isTauriRuntime();
 
   useEffect(() => {
@@ -105,6 +114,25 @@ export default function StatsDashboard() {
     }
   };
 
+  const handleImportIcs = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = parseIcsToBlocks(text);
+      const count = importBlocks(parsed, file.name);
+      setStatusMsg(
+        count > 0
+          ? `Imported ${count} event${count === 1 ? '' : 's'}.`
+          : 'No new events found in .ics file.'
+      );
+    } catch {
+      setStatusMsg('Could not parse .ics file.');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
   return (
     <div className="flex-1 overflow-auto bg-background p-4 md:p-8">
       <div className="max-w-4xl mx-auto flex flex-col gap-5">
@@ -132,11 +160,26 @@ export default function StatsDashboard() {
             </button>
             <button
               type="button"
+              onClick={() => icsInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-surface px-3 py-1.5 font-medium hover:border-amber hover:text-amber transition-colors duration-150"
+              title="Import offline .ics calendar events"
+            >
+              <CalendarPlus className="w-3.5 h-3.5" /> Import .ics
+            </button>
+            <button
+              type="button"
               onClick={() => fileInputRef.current?.click()}
               className="inline-flex items-center gap-1.5 rounded-md border border-amber/40 bg-amber/12 text-amber px-3 py-1.5 font-medium hover:bg-amber/20 transition-colors duration-150"
             >
               <Upload className="w-3.5 h-3.5" /> Import JSON
             </button>
+            <input
+              ref={icsInputRef}
+              type="file"
+              accept=".ics,.ical,text/calendar"
+              className="hidden"
+              onChange={(e) => void handleImportIcs(e)}
+            />
             <input
               ref={fileInputRef}
               type="file"

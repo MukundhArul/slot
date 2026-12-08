@@ -10,7 +10,16 @@ export type UndoSnapshot = {
   label: string;
   blocks: TimeBlock[];
   routines: Routine[];
+  inbox: InboxItem[];
   createdAt: number;
+};
+
+export type InboxItem = {
+  id: string;
+  title: string;
+  duration: number; // in mins
+  color: string;
+  tags?: string[];
 };
 
 export type TimeBlock = {
@@ -42,6 +51,8 @@ export type Routine = {
 interface CalendarState {
   blocks: TimeBlock[];
   routines: Routine[];
+  inbox: InboxItem[];
+  inboxOpen: boolean;
   currentDate: Date;
   viewMode: 'DAY' | 'WEEK';
   appMode: AppMode;
@@ -71,9 +82,16 @@ interface CalendarState {
   undoSnapshot: UndoSnapshot | null;
 
   addBlock: (block: Omit<TimeBlock, 'id'>) => string;
+  importBlocks: (blocks: Omit<TimeBlock, 'id'>[], sourceLabel?: string) => number;
   updateBlock: (id: string, updates: Partial<TimeBlock>) => void;
   removeBlock: (id: string) => void;
   clearDay: (dateStr: string) => number;
+
+  addInboxItem: (item: Omit<InboxItem, 'id'>) => string;
+  updateInboxItem: (id: string, updates: Partial<InboxItem>) => void;
+  removeInboxItem: (id: string) => void;
+  setInboxOpen: (open: boolean) => void;
+  scheduleInboxItem: (inboxId: string, date: string, startTime: string) => string | null;
 
   addRoutine: (routine: Omit<Routine, 'id'>) => string;
   removeRoutine: (id: string) => void;
@@ -115,7 +133,7 @@ interface CalendarState {
     data: Partial<
       Pick<
         CalendarState,
-        'blocks' | 'routines' | 'scratchpads' | 'focusMinutesLogged' | 'theme'
+        'blocks' | 'routines' | 'inbox' | 'scratchpads' | 'focusMinutesLogged' | 'theme'
       >
     >
   ) => void;
@@ -131,6 +149,8 @@ export const useCalendarStore = create<CalendarState>()(
     (set, get) => ({
       blocks: [],
       routines: [],
+      inbox: [],
+      inboxOpen: true,
       currentDate: new Date(),
       viewMode: 'WEEK',
       appMode: 'PLANNER',
@@ -165,6 +185,34 @@ export const useCalendarStore = create<CalendarState>()(
           lastCreatedId: newId,
         }));
         return newId;
+      },
+
+      importBlocks: (incoming, sourceLabel) => {
+        if (incoming.length === 0) return 0;
+        const state = get();
+        const existingKeys = new Set(
+          state.blocks
+            .filter((b) => !b.deleted)
+            .map((b) => `${b.date}|${b.startTime}|${b.title.toLowerCase()}`)
+        );
+        const fresh = incoming
+          .filter((b) => !existingKeys.has(`${b.date}|${b.startTime}|${b.title.toLowerCase()}`))
+          .map((b) => ({ ...b, id: generateId() }));
+        if (fresh.length === 0) return 0;
+
+        set({
+          blocks: [...state.blocks, ...fresh],
+          undoSnapshot: {
+            label: sourceLabel
+              ? `Imported ${fresh.length} from ${sourceLabel}`
+              : `Imported ${fresh.length} event${fresh.length === 1 ? '' : 's'}`,
+            blocks: state.blocks,
+            routines: state.routines,
+            inbox: state.inbox,
+            createdAt: Date.now(),
+          },
+        });
+        return fresh.length;
       },
 
       updateBlock: (id, updates) =>
@@ -214,6 +262,7 @@ export const useCalendarStore = create<CalendarState>()(
             label,
             blocks: state.blocks,
             routines: state.routines,
+            inbox: state.inbox,
             createdAt: Date.now(),
           });
           const existing = state.blocks.find((b) => b.id === id);
@@ -272,10 +321,65 @@ export const useCalendarStore = create<CalendarState>()(
             label: `Cleared ${dayBlocks.length} slot${dayBlocks.length === 1 ? '' : 's'}`,
             blocks: state.blocks,
             routines: state.routines,
+            inbox: state.inbox,
             createdAt: Date.now(),
           },
         });
         return dayBlocks.length;
+      },
+
+      addInboxItem: (item) => {
+        const newId = generateId();
+        set((state) => ({
+          inbox: [{ ...item, id: newId }, ...state.inbox],
+        }));
+        return newId;
+      },
+
+      updateInboxItem: (id, updates) =>
+        set((state) => ({
+          inbox: state.inbox.map((item) => (item.id === id ? { ...item, ...updates } : item)),
+        })),
+
+      removeInboxItem: (id) =>
+        set((state) => {
+          const target = state.inbox.find((item) => item.id === id);
+          if (!target) return state;
+          return {
+            inbox: state.inbox.filter((item) => item.id !== id),
+            undoSnapshot: {
+              label: `Removed "${target.title}"`,
+              blocks: state.blocks,
+              routines: state.routines,
+              inbox: state.inbox,
+              createdAt: Date.now(),
+            },
+          };
+        }),
+
+      setInboxOpen: (open) => set({ inboxOpen: open }),
+
+      scheduleInboxItem: (inboxId, date, startTime) => {
+        const state = get();
+        const item = state.inbox.find((i) => i.id === inboxId);
+        if (!item) return null;
+        const newId = generateId();
+        const newBlock: TimeBlock = {
+          id: newId,
+          title: item.title,
+          description: '',
+          color: item.color || 'var(--color-amber)',
+          date,
+          startTime,
+          duration: item.duration,
+          tags: item.tags,
+        };
+        set({
+          inbox: state.inbox.filter((i) => i.id !== inboxId),
+          blocks: [...state.blocks, newBlock],
+          lastCreatedId: newId,
+        });
+        return newId;
       },
 
       addRoutine: (routine) => {
@@ -297,6 +401,7 @@ export const useCalendarStore = create<CalendarState>()(
                   label: `Deleted "${routine.title}" series`,
                   blocks: state.blocks,
                   routines: state.routines,
+                  inbox: state.inbox,
                   createdAt: Date.now(),
                 }
               : state.undoSnapshot,
@@ -309,6 +414,7 @@ export const useCalendarStore = create<CalendarState>()(
         set({
           blocks: snap.blocks,
           routines: snap.routines,
+          inbox: snap.inbox ?? get().inbox,
           undoSnapshot: null,
           selectedBlockId: null,
         });
@@ -393,6 +499,7 @@ export const useCalendarStore = create<CalendarState>()(
         set((state) => ({
           blocks: Array.isArray(data.blocks) ? data.blocks : state.blocks,
           routines: Array.isArray(data.routines) ? data.routines : state.routines,
+          inbox: Array.isArray(data.inbox) ? data.inbox : state.inbox,
           scratchpads:
             data.scratchpads && typeof data.scratchpads === 'object'
               ? data.scratchpads
@@ -412,6 +519,8 @@ export const useCalendarStore = create<CalendarState>()(
       partialize: (state) => ({
         blocks: state.blocks,
         routines: state.routines,
+        inbox: state.inbox,
+        inboxOpen: state.inboxOpen,
         theme: state.theme,
         sidebarOpen: state.sidebarOpen,
         scratchpads: state.scratchpads,
@@ -447,6 +556,7 @@ export function createBackupPayload(): string {
       theme: s.theme,
       blocks: s.blocks,
       routines: s.routines,
+      inbox: s.inbox,
       scratchpads: s.scratchpads,
       focusMinutesLogged: s.focusMinutesLogged,
     },

@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
+import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { listen } from '@tauri-apps/api/event';
 import type { StateStorage } from 'zustand/middleware';
 
@@ -90,6 +91,35 @@ export async function setAutostartEnabled(enabled: boolean): Promise<boolean> {
 export async function subscribeQuickFocusShortcut(handler: () => void): Promise<() => void> {
   if (!isTauriRuntime()) return () => {};
   const unlisten = await listen('slot://focus-cli', () => handler());
+  return unlisten;
+}
+
+export async function readDesktopIcsFile(path: string): Promise<string> {
+  if (!isTauriRuntime()) {
+    throw new Error('Not running in desktop shell');
+  }
+  return await invoke<string>('read_ics_file', { path });
+}
+
+export async function subscribeTauriFileDrop(callbacks: {
+  onHover: (active: boolean) => void;
+  onDropIcs: (paths: string[]) => void;
+}): Promise<() => void> {
+  if (!isTauriRuntime()) return () => {};
+  const unlisten = await getCurrentWebview().onDragDropEvent((event) => {
+    const payload = event.payload;
+    if (payload.type === 'enter' || payload.type === 'over') {
+      callbacks.onHover(true);
+    } else if (payload.type === 'leave') {
+      callbacks.onHover(false);
+    } else if (payload.type === 'drop') {
+      callbacks.onHover(false);
+      const icsPaths = payload.paths.filter((p) => /\.(ics|ical)$/i.test(p));
+      if (icsPaths.length > 0) {
+        callbacks.onDropIcs(icsPaths);
+      }
+    }
+  });
   return unlisten;
 }
 

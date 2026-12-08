@@ -231,6 +231,24 @@ fn set_autostart_enabled(app: AppHandle, enabled: bool) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn read_ics_file(path: String) -> Result<String, String> {
+    let pb = PathBuf::from(&path);
+    let ext = pb
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(|e| e.to_lowercase())
+        .unwrap_or_default();
+    if ext != "ics" && ext != "ical" {
+        return Err("Only .ics or .ical calendar files can be imported".to_string());
+    }
+    let meta = fs::metadata(&pb).map_err(|e| format!("Failed to inspect file: {e}"))?;
+    if meta.len() > 5 * 1024 * 1024 {
+        return Err("Calendar file exceeds 5 MB limit".to_string());
+    }
+    fs::read_to_string(&pb).map_err(|e| format!("Failed to read .ics file: {e}"))
+}
+
+#[tauri::command]
 fn quit_app(app: AppHandle) {
     app.exit(0);
 }
@@ -271,6 +289,7 @@ pub fn run() {
             update_tray_tooltip,
             get_autostart_enabled,
             set_autostart_enabled,
+            read_ics_file,
             quit_app
         ])
         .setup(|app| {
