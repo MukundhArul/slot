@@ -15,6 +15,7 @@ import {
 const MODES: { id: AppMode; label: string }[] = [
   { id: 'PLANNER', label: 'Planner' },
   { id: 'TIMER', label: 'Focus' },
+  { id: 'SHELF', label: 'Shelf' },
   { id: 'STATS', label: 'Telemetry' },
 ];
 
@@ -187,11 +188,11 @@ export default function TitleBar() {
       {/* Center: Fluid Sliding Segmented Control */}
       <nav
         aria-label="Workspace mode"
-        className="relative grid grid-cols-3 p-0.5 rounded-lg bg-background/80 border border-[var(--border-subtle)] w-[252px] sm:w-[276px]"
+        className="relative grid grid-cols-4 p-0.5 rounded-lg bg-background/80 border border-[var(--border-subtle)] w-[276px] sm:w-[344px] shrink-0"
       >
         <div
           aria-hidden="true"
-          className="absolute top-0.5 bottom-0.5 left-0.5 w-[calc((100%-4px)/3)] rounded-md bg-surface-raised border border-[var(--border-subtle)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          className="absolute top-0.5 bottom-0.5 left-0.5 w-[calc((100%-4px)/4)] rounded-md bg-surface-raised border border-[var(--border-subtle)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{ transform: `translateX(${activeIndex * 100}%)` }}
         />
         {MODES.map((mode) => {
@@ -201,7 +202,7 @@ export default function TitleBar() {
               key={mode.id}
               type="button"
               onClick={() => setAppMode(mode.id)}
-              className={`relative z-10 py-1 text-[11px] font-semibold tracking-wide transition-colors duration-150 text-center rounded-md ${
+              className={`relative z-10 py-1 text-[10px] sm:text-[11px] font-semibold tracking-wide transition-colors duration-150 text-center rounded-md ${
                 active ? 'text-foreground' : 'text-foreground/55 hover:text-foreground/85'
               }`}
             >

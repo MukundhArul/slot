@@ -35,6 +35,7 @@ import { parseIcsToBlocks } from '@/lib/ics';
 import { timeToMinutes } from '@/lib/utils';
 
 const FocusTimer = lazy(() => import('@/components/FocusTimer'));
+const ShelfView = lazy(() => import('@/components/ShelfView'));
 const StatsDashboard = lazy(() => import('@/components/StatsDashboard'));
 
 const subscribeHydration = (onChange: () => void) =>
@@ -273,6 +274,8 @@ export default function App() {
       } else if (e.key === '2' && !s.miniMode) {
         s.setAppMode('TIMER');
       } else if (e.key === '3' && !s.miniMode) {
+        s.setAppMode('SHELF');
+      } else if (e.key === '4' && !s.miniMode) {
         s.setAppMode('STATS');
       } else if (e.key.toLowerCase() === 't' && !s.miniMode) {
         s.jumpToToday();
@@ -389,6 +392,19 @@ export default function App() {
                 <div key="PLANNER" className="flex-1 flex min-w-0 min-h-0 animate-slot-view">
                   <CalendarGrid />
                   <Scratchpad />
+                </div>
+              )}
+              {!miniMode && appMode === 'SHELF' && (
+                <div key="SHELF" className="flex-1 flex min-w-0 min-h-0 animate-slot-view">
+                  <Suspense
+                    fallback={
+                      <div className="flex-1 flex items-center justify-center text-xs text-foreground/50">
+                        Loading Shelf...
+                      </div>
+                    }
+                  >
+                    <ShelfView />
+                  </Suspense>
                 </div>
               )}
               {!miniMode && appMode === 'STATS' && (

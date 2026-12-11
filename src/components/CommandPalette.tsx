@@ -39,6 +39,9 @@ export default function CommandPalette() {
     updateScratchpad,
     scratchpadOpen,
     setScratchpadOpen,
+    mediaItems,
+    addMediaItem,
+    logMediaForDate,
   } = useCalendarStore(
     useShallow((s) => ({
       cliOpen: s.cliOpen,
@@ -66,6 +69,9 @@ export default function CommandPalette() {
       updateScratchpad: s.updateScratchpad,
       scratchpadOpen: s.scratchpadOpen,
       setScratchpadOpen: s.setScratchpadOpen,
+      mediaItems: s.mediaItems,
+      addMediaItem: s.addMediaItem,
+      logMediaForDate: s.logMediaForDate,
     }))
   );
 
@@ -198,6 +204,30 @@ export default function CommandPalette() {
         },
       },
       {
+        id: 'play-template',
+        label: 'Log game played today',
+        hint: '/play "Hades II" 90m',
+        commandText: '/play ""',
+        run: () => 'FILL TEMPLATE IN PROMPT ABOVE',
+      },
+      {
+        id: 'read-template',
+        label: 'Log book read today',
+        hint: '/read "Dune" p. 142',
+        commandText: '/read ""',
+        run: () => 'FILL TEMPLATE IN PROMPT ABOVE',
+      },
+      {
+        id: 'mode-shelf',
+        label: 'Open Shelf (Games & Books)',
+        hint: '/mode shelf',
+        run: () => {
+          setAppMode('SHELF');
+          setCliOpen(false);
+          return 'SHELF';
+        },
+      },
+      {
         id: 'mode-stats',
         label: 'Open Telemetry & 90-Day Heatmap',
         hint: '/mode stats',
@@ -280,7 +310,40 @@ export default function CommandPalette() {
     const err = (text: string) => setFeedback({ text, ok: false });
 
     if (mainCommand === '/help') {
-      ok('/add · /inbox · /routine · /note · /done · /rm · /timer · /theme · /view');
+      ok('/add · /inbox · /play · /read · /routine · /note · /done · /timer · /theme');
+      return;
+    }
+
+    if (mainCommand === '/play' || mainCommand === '/read') {
+      const kind = mainCommand === '/play' ? 'GAME' : 'BOOK';
+      const match = trimmed.match(/^\/(?:play|read)\s+"([^"]+)"(?:\s+(.*))?$/i);
+      const plainArg = trimmed.replace(/^\/(?:play|read)\s+/i, '').trim();
+      const title = match ? match[1].trim() : plainArg.replace(/^"|"$/g, '');
+      const note = match?.[2]?.trim();
+
+      if (!title || !plainArg || plainArg.toLowerCase() === mainCommand) {
+        err(`Format: ${mainCommand} "Title" [session note]`);
+        return;
+      }
+
+      const dateStr = format(currentDate, 'yyyy-MM-dd');
+      const existing = mediaItems.find(
+        (m) => m.kind === kind && m.title.toLowerCase() === title.toLowerCase()
+      );
+      const id = existing
+        ? existing.id
+        : addMediaItem({
+            kind,
+            title,
+            status: 'ACTIVE',
+            color: kind === 'GAME' ? 'var(--color-teal)' : 'var(--color-amber)',
+          });
+
+      logMediaForDate(dateStr, id, note || undefined);
+      ok(
+        `${kind === 'GAME' ? 'Played' : 'Read'} "${existing ? existing.title : title}" on ${dateStr}${note ? ` (${note})` : ''}`
+      );
+      setQuery('');
       return;
     }
 
@@ -508,11 +571,16 @@ export default function CommandPalette() {
     if (mainCommand === '/mode') {
       const arg = parts[1]?.toLowerCase();
       const normalized = arg === 'telemetry' ? 'STATS' : arg === 'focus' ? 'TIMER' : arg?.toUpperCase();
-      if (normalized === 'PLANNER' || normalized === 'TIMER' || normalized === 'STATS') {
+      if (
+        normalized === 'PLANNER' ||
+        normalized === 'TIMER' ||
+        normalized === 'SHELF' ||
+        normalized === 'STATS'
+      ) {
         setAppMode(normalized as AppMode);
         setCliOpen(false);
       } else {
-        err('Choose: planner, timer, stats');
+        err('Choose: planner, focus, shelf, telemetry');
       }
       return;
     }

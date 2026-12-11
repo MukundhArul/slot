@@ -4,7 +4,29 @@ import { addDays, format } from 'date-fns';
 import { slotDesktopStorage } from '@/lib/desktop';
 
 export type Theme = 'PAPER' | 'DARK_AMBER' | 'MOSS';
-export type AppMode = 'PLANNER' | 'TIMER' | 'STATS';
+export type AppMode = 'PLANNER' | 'TIMER' | 'SHELF' | 'STATS';
+
+export type MediaKind = 'GAME' | 'BOOK';
+export type MediaStatus = 'ACTIVE' | 'BACKLOG' | 'DONE' | 'PAUSED';
+
+export type MediaItem = {
+  id: string;
+  kind: MediaKind;
+  title: string;
+  creator?: string;
+  status: MediaStatus;
+  color: string;
+  progress?: string;
+  rating?: number;
+  notes?: string;
+  createdAt: number;
+  updatedAt: number;
+};
+
+export type DailyMediaEntry = {
+  mediaId: string;
+  note?: string;
+};
 
 export type UndoSnapshot = {
   label: string;
@@ -63,6 +85,8 @@ interface CalendarState {
   activeTagFilter: string | null;
   scratchpads: Record<string, string>;
   scratchpadOpen: boolean;
+  mediaItems: MediaItem[];
+  dailyMediaLogs: Record<string, DailyMediaEntry[]>;
   focusMinutesLogged: number;
   soundEnabled: boolean;
   remindersEnabled: boolean;
@@ -126,6 +150,15 @@ interface CalendarState {
   jumpToToday: () => void;
 
   duplicateDay: (sourceDate: string, targetDate: string) => number;
+  addMediaItem: (
+    item: Omit<MediaItem, 'id' | 'createdAt' | 'updatedAt'>
+  ) => string;
+  updateMediaItem: (id: string, updates: Partial<MediaItem>) => void;
+  removeMediaItem: (id: string) => void;
+  logMediaForDate: (dateStr: string, mediaId: string, note?: string) => void;
+  unlogMediaForDate: (dateStr: string, mediaId: string) => void;
+  toggleMediaForDate: (dateStr: string, mediaId: string) => boolean;
+  updateDailyMediaNote: (dateStr: string, mediaId: string, note: string) => void;
   setCliOpen: (open: boolean) => void;
   setMiniMode: (enabled: boolean) => void;
   setLastDroppedId: (id: string | null) => void;
@@ -133,7 +166,14 @@ interface CalendarState {
     data: Partial<
       Pick<
         CalendarState,
-        'blocks' | 'routines' | 'inbox' | 'scratchpads' | 'focusMinutesLogged' | 'theme'
+        | 'blocks'
+        | 'routines'
+        | 'inbox'
+        | 'scratchpads'
+        | 'mediaItems'
+        | 'dailyMediaLogs'
+        | 'focusMinutesLogged'
+        | 'theme'
       >
     >
   ) => void;
@@ -161,6 +201,8 @@ export const useCalendarStore = create<CalendarState>()(
       activeTagFilter: null,
       scratchpads: {},
       scratchpadOpen: false,
+      mediaItems: [],
+      dailyMediaLogs: {},
       focusMinutesLogged: 0,
       soundEnabled: true,
       remindersEnabled: true,
@@ -495,6 +537,113 @@ export const useCalendarStore = create<CalendarState>()(
       setMiniMode: (enabled) => set({ miniMode: enabled }),
       setLastDroppedId: (id) => set({ lastDroppedId: id }),
 
+      addMediaItem: (item) => {
+        const newId = generateId();
+        const now = Date.now();
+        set((state) => ({
+          mediaItems: [
+            {
+              ...item,
+              id: newId,
+              createdAt: now,
+              updatedAt: now,
+            },
+            ...state.mediaItems,
+          ],
+        }));
+        return newId;
+      },
+
+      updateMediaItem: (id, updates) =>
+        set((state) => ({
+          mediaItems: state.mediaItems.map((m) =>
+            m.id === id ? { ...m, ...updates, updatedAt: Date.now() } : m
+          ),
+        })),
+
+      removeMediaItem: (id) =>
+        set((state) => {
+          const nextLogs: Record<string, DailyMediaEntry[]> = {};
+          for (const [dateKey, entries] of Object.entries(state.dailyMediaLogs)) {
+            const filtered = entries.filter((e) => e.mediaId !== id);
+            if (filtered.length > 0) {
+              nextLogs[dateKey] = filtered;
+            }
+          }
+          return {
+            mediaItems: state.mediaItems.filter((m) => m.id !== id),
+            dailyMediaLogs: nextLogs,
+          };
+        }),
+
+      logMediaForDate: (dateStr, mediaId, note) =>
+        set((state) => {
+          const existingEntries = state.dailyMediaLogs[dateStr] || [];
+          const hasEntry = existingEntries.some((e) => e.mediaId === mediaId);
+          const nextEntries = hasEntry
+            ? note !== undefined
+              ? existingEntries.map((e) => (e.mediaId === mediaId ? { ...e, note } : e))
+              : existingEntries
+            : [...existingEntries, note ? { mediaId, note } : { mediaId }];
+
+          const targetItem = state.mediaItems.find((m) => m.id === mediaId);
+          const shouldPromote =
+            targetItem && (targetItem.status === 'BACKLOG' || targetItem.status === 'PAUSED');
+
+          return {
+            dailyMediaLogs: {
+              ...state.dailyMediaLogs,
+              [dateStr]: nextEntries,
+            },
+            mediaItems: shouldPromote
+              ? state.mediaItems.map((m) =>
+                  m.id === mediaId ? { ...m, status: 'ACTIVE', updatedAt: Date.now() } : m
+                )
+              : state.mediaItems.map((m) =>
+                  m.id === mediaId ? { ...m, updatedAt: Date.now() } : m
+                ),
+          };
+        }),
+
+      unlogMediaForDate: (dateStr, mediaId) =>
+        set((state) => {
+          const existingEntries = state.dailyMediaLogs[dateStr] || [];
+          const filtered = existingEntries.filter((e) => e.mediaId !== mediaId);
+          const nextLogs = { ...state.dailyMediaLogs };
+          if (filtered.length === 0) {
+            delete nextLogs[dateStr];
+          } else {
+            nextLogs[dateStr] = filtered;
+          }
+          return { dailyMediaLogs: nextLogs };
+        }),
+
+      toggleMediaForDate: (dateStr, mediaId) => {
+        const existing = get().dailyMediaLogs[dateStr] || [];
+        const isLogged = existing.some((e) => e.mediaId === mediaId);
+        if (isLogged) {
+          get().unlogMediaForDate(dateStr, mediaId);
+          return false;
+        }
+        get().logMediaForDate(dateStr, mediaId);
+        return true;
+      },
+
+      updateDailyMediaNote: (dateStr, mediaId, note) =>
+        set((state) => {
+          const entries = state.dailyMediaLogs[dateStr] || [];
+          if (!entries.some((e) => e.mediaId === mediaId)) return state;
+          const cleaned = note.trim();
+          return {
+            dailyMediaLogs: {
+              ...state.dailyMediaLogs,
+              [dateStr]: entries.map((e) =>
+                e.mediaId === mediaId ? (cleaned ? { mediaId, note: cleaned } : { mediaId }) : e
+              ),
+            },
+          };
+        }),
+
       importBackup: (data) =>
         set((state) => ({
           blocks: Array.isArray(data.blocks) ? data.blocks : state.blocks,
@@ -504,6 +653,13 @@ export const useCalendarStore = create<CalendarState>()(
             data.scratchpads && typeof data.scratchpads === 'object'
               ? data.scratchpads
               : state.scratchpads,
+          mediaItems: Array.isArray(data.mediaItems) ? data.mediaItems : state.mediaItems,
+          dailyMediaLogs:
+            data.dailyMediaLogs &&
+            typeof data.dailyMediaLogs === 'object' &&
+            !Array.isArray(data.dailyMediaLogs)
+              ? data.dailyMediaLogs
+              : state.dailyMediaLogs,
           focusMinutesLogged:
             typeof data.focusMinutesLogged === 'number'
               ? data.focusMinutesLogged
@@ -525,6 +681,8 @@ export const useCalendarStore = create<CalendarState>()(
         sidebarOpen: state.sidebarOpen,
         scratchpads: state.scratchpads,
         scratchpadOpen: state.scratchpadOpen,
+        mediaItems: state.mediaItems,
+        dailyMediaLogs: state.dailyMediaLogs,
         focusMinutesLogged: state.focusMinutesLogged,
         soundEnabled: state.soundEnabled,
         remindersEnabled: state.remindersEnabled,
@@ -537,6 +695,15 @@ export const useCalendarStore = create<CalendarState>()(
         if (state) {
           if ((state.theme as string) === 'E_INK') {
             state.theme = 'MOSS';
+          }
+          if (!Array.isArray(state.mediaItems)) {
+            state.mediaItems = [];
+          }
+          if (!state.dailyMediaLogs || typeof state.dailyMediaLogs !== 'object') {
+            state.dailyMediaLogs = {};
+          }
+          if (!['PLANNER', 'TIMER', 'SHELF', 'STATS'].includes(state.appMode)) {
+            state.appMode = 'PLANNER';
           }
           state.timerIsActive = false;
           state.timerTimeLeft =
@@ -558,6 +725,8 @@ export function createBackupPayload(): string {
       routines: s.routines,
       inbox: s.inbox,
       scratchpads: s.scratchpads,
+      mediaItems: s.mediaItems,
+      dailyMediaLogs: s.dailyMediaLogs,
       focusMinutesLogged: s.focusMinutesLogged,
     },
     null,
